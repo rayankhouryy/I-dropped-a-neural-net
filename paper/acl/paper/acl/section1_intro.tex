@@ -1,31 +1,50 @@
 \section{Introduction}
 
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lp{4.2cm}@{}}
+\toprule
+Method & Key Limitation \\
+\midrule
+Crypto Hash & Breaks after any weight change \\
+Metadata/Logs & Requires honest distributor \\
+Watermarking & Must insert before release \\
+Behavioral (CKA, etc.) & Needs data and forward passes \\
+Weight Similarity & Breaks under reparameterization \\
+Re-Basin & $O(d^3)$ alignment per pair \\
+\textbf{\textit{CRS (Ours)}} & \emph{Similar residual architectures} \\
+\bottomrule
+\end{tabular}
+\caption{Why retroactive lineage verification is hard. Each existing method fails in at least one dimension. Our centered residual signature (CRS) addresses all key limitations but requires open-weight residual architectures.}
+\label{tab:comparison}
+\end{table}
+
 % DO NOT MOVE THIS FIGURE - This is the hero image and must remain at the top of page 2
 % Source: experiments/scripts/make_fig_hero_real.py (generates fig_hero_tikz.pdf)
 \begin{figure*}[t!]
 \centering
 \includegraphics[width=\textwidth]{fig_hero_tikz.pdf}
-\caption{Centered residual signatures for lineage verification. (a) The residual branch product $M = W_{\mathrm{out}} W_{\mathrm{in}}$ for a block with skip connection; the normalized trace concentration $s(M)$ measures identity alignment. (b) Training dynamics: score matrices $s(i,j)$ from epoch 0 to 200. ResNet (top row) develops strong identity-aligned structure; PlainNet without skip connections (bottom row) remains random. The structure is learned, not an initialization artifact. (c) Lineage verification: the lineage score $\mathcal{L}$ (Eq.~\ref{eq:lineage-score}) on MLP benchmark (Section~\ref{sec:exp-baselines}) aggregates per-block centered-signature similarity. Descendants (fine-tuned, quantized, pruned, LoRA-merged) score high; non-descendants (independent, distilled) score near zero.}
+\caption{Centered residual signatures (CRS) for lineage verification. (a) The residual branch product $M = W_{\mathrm{out}} W_{\mathrm{in}}$ for a block with skip connection; the normalized trace concentration $s(M)$ measures identity alignment. (b) Training dynamics: score matrices from epoch 0 to 200, where $s(i,j) = s(W^{(j)}_{\mathrm{out}} W^{(i)}_{\mathrm{in}})$ pairs the input projection of block $i$ with the output projection of block $j$, so correct pairings lie on the diagonal. ResNet (top row) develops strong identity-aligned structure; PlainNet without skip connections (bottom row) remains random. The structure is absent at initialization and emerges during training. (c) Lineage verification: the lineage score $\mathcal{L}$ (Eq.~\ref{eq:lineage-score}) on a 159-pair MLP benchmark (Section~\ref{sec:exp-posttraining}) aggregates per-block CRS similarity. Descendants (fine-tuned, quantized, weight-noise, pruned) score high, and non-descendants (independent, random-init, distilled) score near zero. The dashed line $\tau$ marks the maximum non-descendant score.}
 \label{fig:hero}
 \end{figure*}
 
-Open-weight language models are increasingly distributed through supply chains rather than as isolated releases. A base checkpoint may be fine-tuned~\citep{devlin2019bert,ouyang2022rlhf}, quantized~\citep{han2016deep,dettmers2022llmint8}, pruned~\citep{han2015deep}, adapted with low-rank updates, merged~\citep{wortsman2022model,ilharco2023editing}, and redistributed under a new name. These operations create weight descendants, but their ancestry may be undocumented or intentionally obscured. This makes it difficult to distinguish a true descendant from a model that merely behaves similarly.
+Open-weight language models are increasingly distributed through supply chains. A base checkpoint may be fine-tuned~\citep{devlin2019bert,ouyang2022rlhf}, quantized~\citep{han2016deep,dettmers2022llmint8}, pruned~\citep{han2015deep}, adapted with low-rank updates, merged~\citep{wortsman2022model,ilharco2023editing}, and redistributed under a new name. These operations create weight descendants, but their ancestry may be undocumented or intentionally obscured. This makes it difficult to distinguish a true descendant from a model that merely behaves similarly.
 
-We study post-hoc white-box model lineage verification. Given reference and suspect checkpoints with compatible residual architectures, the verifier determines from weights alone whether they share weight-level ancestry. Checkpoints are related when they inherit from a common weight ancestor through operations such as fine-tuning, RLHF, pruning, quantization, or LoRA merging. Independently initialized checkpoints are unrelated, even when they share architecture, data, task, or outputs; a distilled student trained from fresh weights is therefore not a weight descendant of its teacher. The task is symmetric: it establishes shared ancestry, not direction of descent.
+We study post-hoc white-box model lineage verification. Given reference and suspect checkpoints with compatible residual architectures, the verifier determines from weights alone whether they share weight-level ancestry. Checkpoints are related when they inherit from a common weight ancestor through operations such as fine-tuning, RLHF, pruning, quantization, or LoRA merging. Independently initialized checkpoints are unrelated, even when they share architecture, data, task, or outputs; a distilled student trained from fresh weights is therefore not a weight descendant of its teacher. The task is symmetric: it asks whether two checkpoints share ancestry, regardless of which one came first.
 
-Existing mechanisms do not solve this setting (Table~\ref{tab:comparison}). Hashes fail after any weight change. Metadata, model cards~\citep{mitchell2019model}, and proof-of-learning records~\citep{jia2021proofoflearning} require trustworthy documentation. Watermarks~\citep{uchida2017embedding,adi2018turning} must be inserted proactively. Behavioral and representation-based methods such as IPGuard~\citep{cao2021ipguard}, CKA~\citep{kornblith2019similarity}, and SVCCA~\citep{raghu2017svcca} require data and forward passes and measure similarity rather than weight inheritance.
+Existing mechanisms do not solve this setting (Table~\ref{tab:comparison}). Hashes fail after any weight change. Metadata, model cards~\citep{mitchell2019model}, and proof-of-learning records~\citep{jia2021proofoflearning} require trustworthy documentation. Watermarks~\citep{uchida2017embedding,adi2018turning} must be inserted proactively. Behavioral and representation-based methods such as IPGuard~\citep{cao2021ipguard}, CKA~\citep{kornblith2019similarity}, and SVCCA~\citep{raghu2017svcca} require data and forward passes. They also measure similarity, which can arise without weight inheritance.
 
-Our starting point is a structural property of trained residual networks: correctly paired projections form branch products with concentrated trace. Yet this structure is generic---independently trained models share it---so it cannot establish lineage on its own. We isolate the checkpoint-specific remainder and compare it across blocks, yielding a symmetric lineage score calibrated against independent checkpoints.
+Our starting point is a structural property of trained residual networks: correctly paired projections form branch products with concentrated trace. Yet this structure is generic (independently trained models share it), so it cannot establish lineage on its own. We isolate the checkpoint-specific remainder by centering each branch product, i.e., subtracting its identity-aligned component. Comparing these centered residual signatures (CRS) across blocks yields a symmetric lineage score calibrated against independent checkpoints.
 
-The prerequisite trace-concentration signal appears across six language model families (Table~\ref{tab:transformer-family}). Given a trained checkpoint, correctly paired input--output projections within each residual block yield high trace concentration, while mispaired projections score near chance. Hungarian matching on the resulting score matrix recovers correct pairings with 100\% accuracy on the canonical MLP path across all tested families, against random-initialization baselines of at most 4\%; alternative paths show more variation (68--100\%; Table~\ref{tab:path-breakdown}). The phenomenon also extends to vision and speech architectures (Appendix~\ref{app:beyond-lm}).
-
-On controlled residual-MLP and ~30M-parameter GPT-2 benchmarks, centered residual signatures separate fine-tuned, LoRA-merged, pruned, and quantized descendants from independently trained and distilled models with AUROC=1.0. Simple weight-space baselines also solve clean cases, but under function-preserving checkpoint laundering they lose margin or fail, while our score remains invariant. Alignment-based methods can recover accuracy but at 76$\times$ higher latency on GPT-2. We also run a public LLaMA-2 case study comparing 3 documented descendants against 7 independently trained architectural clones: OpenLLaMA~\citep{geng2023openllama}, Amber~\citep{liu2023llm360}, Baichuan~\citep{yang2023baichuan}, InternLM~\citep{cai2024internlm2}, and Yi~\citep{young2024yi}.
+The prerequisite trace-concentration signal appears across six language model families (Table~\ref{tab:transformer-family}) and beyond (Appendix~\ref{app:beyond-lm}). Given a trained checkpoint, correctly paired input--output projections within each residual block yield high trace concentration, while mispaired projections score near chance. Hungarian matching on the resulting score matrix recovers corresponding residual block pairings with 100\% accuracy on the canonical MLP path across all tested families, against random-initialization baselines of at most 4\%. 
+On controlled residual-MLP and ~30M-parameter GPT-2 benchmarks, CRS separate fine-tuned, LoRA-merged, pruned, and quantized descendants from independently trained and distilled models with AUROC=1.0. Simple weight-space baselines also solve clean cases, but under function-preserving checkpoint laundering they lose margin or fail. Within-block permutations and reciprocal rescalings leave our score unchanged. Even when alignment-based methods recover accuracy under these permutations, they incur 76$\times$ higher latency on GPT-2 (Table~\ref{tab:laundering}). Shuffling the residual-stream dimensions takes one extra matching step to undo, after which AUROC returns to 1.0 on both controlled benchmarks (Table~\ref{tab:recovery}). We also run a public LLaMA-2 case study comparing 3 documented descendants against 7 independently trained architectural clones: OpenLLaMA~\citep{geng2023openllama}, Amber~\citep{liu2023llm360}, Baichuan~\citep{baichuan2023baichuan7b,yang2023baichuan}, InternLM~\citep{internlm2023internlm}, and Yi~\citep{young2024yi}.
 
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
-\item \textbf{Formulation.} We define data-free pairwise weight-lineage verification and introduce centered residual signatures that isolate checkpoint-specific structure.
+\item \textbf{Problem Formulation.} We define data-free pairwise weight-lineage verification and introduce CRS, which isolate checkpoint-specific structure.
 
-\item \textbf{Method.} We construct a symmetric model-level score with empirical-null calibration and algebraic invariance to hidden-unit permutation and reciprocal rescaling.
+\item \textbf{Model-level Score.} We construct a symmetric model-level score with empirical-null calibration and algebraic invariance to hidden-unit permutation and reciprocal rescaling.
 
-\item \textbf{Evaluation.} We test robustness to post-training transformations, checkpoint laundering, and distillation, and demonstrate projection-pair recovery across six language model families.
+\item \textbf{Robust Evaluation.} We test robustness to post-training transformations, checkpoint laundering, and distillation, demonstrate projection-pair recovery across six language model families, and verify lineage end to end on public LLaMA-2 and Pythia checkpoints.
 \end{enumerate}

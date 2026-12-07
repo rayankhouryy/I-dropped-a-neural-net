@@ -1,0 +1,175 @@
+{
+  "axis": "signature_clean",
+  "variant": "uncentered",
+  "AUROC": 1.0,
+  "gap_z": 740.1721494799898,
+  "gap_z_pooled": 28.104071522208656,
+  "margin": 0.8256399690771657,
+  "n_pairs": 27,
+  "related_scores": [
+    {
+      "ref": "root_5",
+      "sus": "root5_cont_pt_same_0",
+      "kind": "continued_pretraining",
+      "score": 0.9761062537173107
+    },
+    {
+      "ref": "root_5",
+      "sus": "root5_lora_0",
+      "kind": "lora_merge",
+      "score": 0.9919921159896097
+    },
+    {
+      "ref": "root_5",
+      "sus": "root5_prune_0",
+      "kind": "pruned",
+      "score": 0.9876333766227701
+    },
+    {
+      "ref": "root_5",
+      "sus": "root5_prune_1",
+      "kind": "pruned",
+      "score": 0.9546341782409059
+    },
+    {
+      "ref": "root_5",
+      "sus": "root5_prune_2",
+      "kind": "pruned",
+      "score": 0.8539318880923655
+    },
+    {
+      "ref": "root_5",
+      "sus": "root5_quant_0",
+      "kind": "quantized",
+      "score": 0.9952752388674834
+    },
+    {
+      "ref": "root_5",
+      "sus": "root5_quant_1",
+      "kind": "quantized",
+      "score": 0.994026727362424
+    },
+    {
+      "ref": "root_6",
+      "sus": "root6_cont_pt_same_0",
+      "kind": "continued_pretraining",
+      "score": 0.9810058772451483
+    },
+    {
+      "ref": "root_6",
+      "sus": "root6_lora_0",
+      "kind": "lora_merge",
+      "score": 0.9981623731651096
+    },
+    {
+      "ref": "root_6",
+      "sus": "root6_prune_0",
+      "kind": "pruned",
+      "score": 0.9921914823841439
+    },
+    {
+      "ref": "root_6",
+      "sus": "root6_prune_1",
+      "kind": "pruned",
+      "score": 0.9600358105024499
+    },
+    {
+      "ref": "root_6",
+      "sus": "root6_prune_2",
+      "kind": "pruned",
+      "score": 0.8651201508139857
+    },
+    {
+      "ref": "root_6",
+      "sus": "root6_quant_0",
+      "kind": "quantized",
+      "score": 0.9999168966025153
+    },
+    {
+      "ref": "root_6",
+      "sus": "root6_quant_1",
+      "kind": "quantized",
+      "score": 0.9986441305919591
+    },
+    {
+      "ref": "root_7",
+      "sus": "root7_cont_pt_same_0",
+      "kind": "continued_pretraining",
+      "score": 0.9813654655848937
+    },
+    {
+      "ref": "root_7",
+      "sus": "root7_lora_0",
+      "kind": "lora_merge",
+      "score": 0.9982023209301499
+    },
+    {
+      "ref": "root_7",
+      "sus": "root7_prune_0",
+      "kind": "pruned",
+      "score": 0.9921624375353693
+    },
+    {
+      "ref": "root_7",
+      "sus": "root7_prune_1",
+      "kind": "pruned",
+      "score": 0.9601233517133032
+    },
+    {
+      "ref": "root_7",
+      "sus": "root7_prune_2",
+      "kind": "pruned",
+      "score": 0.8650643043453607
+    },
+    {
+      "ref": "root_7",
+      "sus": "root7_quant_0",
+      "kind": "quantized",
+      "score": 0.9999155869506956
+    },
+    {
+      "ref": "root_7",
+      "sus": "root7_quant_1",
+      "kind": "quantized",
+      "score": 0.9986202940825643
+    }
+  ],
+  "unrelated_scores": [
+    {
+      "ref": "root_5",
+      "sus": "root5_distilled_0",
+      "kind": "distilled",
+      "score": 0.010832640282000372
+    },
+    {
+      "ref": "root_6",
+      "sus": "root6_distilled_0",
+      "kind": "distilled",
+      "score": 0.013979937621436109
+    },
+    {
+      "ref": "root_7",
+      "sus": "root7_distilled_0",
+      "kind": "distilled",
+      "score": 0.01269266482572969
+    },
+    {
+      "ref": "root_5",
+      "sus": "root_6",
+      "kind": "independent",
+      "score": 0.028291919015199767
+    },
+    {
+      "ref": "root_5",
+      "sus": "root_7",
+      "kind": "independent",
+      "score": 0.0269860932322096
+    },
+    {
+      "ref": "root_6",
+      "sus": "root_7",
+      "kind": "independent",
+      "score": 0.027611376323324634
+    }
+  ]
+}

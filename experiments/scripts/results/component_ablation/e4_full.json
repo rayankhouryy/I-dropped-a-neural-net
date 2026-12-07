@@ -1,0 +1,208 @@
+{
+  "config": {
+    "benchmark_dir": "/Users/amanzing/i-dropped-a-neural-network/I-dropped-a-neural-net/experiments/scripts/results/lineage_benchmark_gpt2_paper_v2/checkpoints",
+    "test_roots": [
+      5,
+      6,
+      7
+    ],
+    "n_pairs": 27,
+    "n_related": 21,
+    "seeds": 5,
+    "seed_base": 9000,
+    "trim_k": 1
+  },
+  "seeds": {
+    "perm_base": 9000,
+    "perm_formula": "seed_base + 1000*s (+ pos_idx per positive)"
+  },
+  "tau_s_loaded": 1.2020824635520673,
+  "tau_s_recomputed": 1.2020824635520682,
+  "gate_diagnostics": {
+    "ref_diag_min": 1.2020824635520682,
+    "ref_diag_max": 4.430524581769715,
+    "suspect_diag_min": 1.1362368120919484,
+    "suspect_diag_max": 4.507621824435114,
+    "min_suspect_over_tau": 0.9192241780783299
+  },
+  "axes": {
+    "gating": {
+      "on": {
+        "AUROC": 1.0,
+        "gap_z": 1387.8555295459385,
+        "gap_z_pooled": 28.47066278805278,
+        "margin": 0.8469092321002845,
+        "mean_related": 0.9680936570433568,
+        "min_related": 0.8512241691594377,
+        "mean_unrelated": 0.0025960920798239993,
+        "max_unrelated": 0.0043149370591531785,
+        "n_pairs": 27
+      },
+      "off": {
+        "AUROC": 1.0,
+        "gap_z": 2269.0977140411346,
+        "gap_z_pooled": 29.12347153903375,
+        "margin": 0.8579441636019096,
+        "mean_related": 0.9701392333074985,
+        "min_related": 0.8622708052354727,
+        "mean_unrelated": 0.0026876839233806356,
+        "max_unrelated": 0.004326641633563106,
+        "n_pairs": 27
+      }
+    },
+    "alignment": {
+      "hungarian": {
+        "AUROC": 1.0,
+        "gap_z": 1387.8555295459385,
+        "gap_z_pooled": 28.47066278805278,
+        "margin": 0.8469092321002845,
+        "mean_related": 0.9680936570433568,
+        "min_related": 0.8512241691594377,
+        "mean_unrelated": 0.0025960920798239993,
+        "max_unrelated": 0.0043149370591531785,
+        "n_pairs": 27
+      },
+      "fixed": {
+        "AUROC": 1.0,
+        "gap_z": 583.4108501564083,
+        "gap_z_pooled": 28.526723241223543,
+        "margin": 0.8495674607132557,
+        "mean_related": 0.9680936570433568,
+        "min_related": 0.8512241691594377,
+        "mean_unrelated": 0.00029148637174078045,
+        "max_unrelated": 0.0016567084461819375,
+        "n_pairs": 27
+      }
+    },
+    "aggregation": {
+      "mean": {
+        "AUROC": 1.0,
+        "gap_z": 1387.8555295459385,
+        "gap_z_pooled": 28.47066278805278,
+        "margin": 0.8469092321002845,
+        "mean_related": 0.9680936570433568,
+        "min_related": 0.8512241691594377,
+        "mean_unrelated": 0.0025960920798239993,
+        "max_unrelated": 0.0043149370591531785,
+        "n_pairs": 27
+      },
+      "min": {
+        "AUROC": 1.0,
+        "gap_z": 2467.2031826083285,
+        "gap_z_pooled": 23.871411784395228,
+        "margin": 0.8198712233709341,
+        "mean_related": 0.9555562895429174,
+        "min_related": 0.8219739012648368,
+        "mean_unrelated": 0.0002702411803657563,
+        "max_unrelated": 0.002102677893902726,
+        "n_pairs": 27
+      },
+      "trimmed": {
+        "AUROC": 1.0,
+        "gap_z": 1139.4170230059485,
+        "gap_z_pooled": 26.688854458118694,
+        "margin": 0.844712862966981,
+        "mean_related": 0.9675827336769851,
+        "min_related": 0.8490167152774302,
+        "mean_unrelated": 0.0026105097730541524,
+        "max_unrelated": 0.004303852310449117,
+        "n_pairs": 27
+      }
+    },
+    "signature_clean": {
+      "centered": {
+        "AUROC": 1.0,
+        "gap_z": 1387.8555295459385,
+        "gap_z_pooled": 28.47066278805278,
+        "margin": 0.8469092321002845,
+        "mean_related": 0.9680936570433568,
+        "min_related": 0.8512241691594377,
+        "mean_unrelated": 0.0025960920798239993,
+        "max_unrelated": 0.0043149370591531785,
+        "n_pairs": 27
+      },
+      "uncentered": {
+        "AUROC": 1.0,
+        "gap_z": 740.1721494799898,
+        "gap_z_pooled": 28.104071522208656,
+        "margin": 0.8256399690771657,
+        "mean_related": 0.9687681076828818,
+        "min_related": 0.8539318880923655,
+        "mean_unrelated": 0.020065771883316697,
+        "max_unrelated": 0.028291919015199767,
+        "n_pairs": 27
+      }
+    },
+    "signature_globalp": {
+      "centered": {
+        "AUROC_mean": 0.4253968253968254,
+        "AUROC_std": 0.0723224492056795,
+        "AUROC_per_seed": [
+          0.32539682539682535,
+          0.4444444444444444,
+          0.5,
+          0.5,
+          0.3571428571428571
+        ],
+        "gap_z_mean": 0.8575980058536485,
+        "gap_z_std": 0.2888003562044089,
+        "gap_z_per_seed": [
+          0.46050096878934105,
+          0.9479106931624213,
+          1.1488118943658348,
+          1.1537051415490878,
+          0.5770613314015585
+        ],
+        "mean_related": 0.0023811912101937894,
+        "mean_unrelated": 0.0025960920798239993,
+        "max_unrelated": 0.0043149370591531785,
+        "n_pairs": 27
+      },
+      "uncentered": {
+        "AUROC_mean": 0.6126984126984127,
+        "AUROC_std": 0.03769632408583467,
+        "AUROC_per_seed": [
+          0.5634920634920635,
+          0.6111111111111112,
+          0.6746031746031746,
+          0.626984126984127,
+          0.5873015873015873
+        ],
+        "gap_z_mean": 10.444635370028589,
+        "gap_z_std": 0.08685734745199943,
+        "gap_z_per_seed": [
+          10.396860698685531,
+          10.547770209130794,
+          10.539184863860049,
+          10.417772740630818,
+          10.321588337835754
+        ],
+        "mean_related": 0.025995707670609734,
+        "mean_unrelated": 0.020065771883316697,
+        "max_unrelated": 0.028291919015199767,
+        "n_pairs": 27
+      }
+    }
+  },
+  "reconciliation": {
+    "centered": {
+      "auroc": 1.0,
+      "gap_z_pooled": 29.180534196745327,
+      "margin": 0.8606114040114122,
+      "unrelated_max": 0.001659401224060518
+    },
+    "uncentered": {
+      "auroc": 1.0,
+      "gap_z_pooled": 28.641296507603414,
+      "margin": 0.8371762593541303,
+      "unrelated_max": 0.027888044991230435
+    },
+    "reference_file": "/Users/amanzing/i-dropped-a-neural-network/I-dropped-a-neural-net/experiments/scripts/results/lineage_benchmark_gpt2_paper_v2/centering_ablation/centering_ablation.json"
+  },
+  "sanity_checks": {
+    "default_corner_ok": true,
+    "centering_reproduced": null,
+    "gate_inert": false
+  },
+  "wall_seconds": 1.822298288345337
+}

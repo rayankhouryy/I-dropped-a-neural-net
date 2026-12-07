@@ -380,7 +380,9 @@ def main() -> None:
     n_rel = sum(1 for p in pairs if p["label"] == "related")
     print(f"tau_s loaded={tau_s_loaded:.6g}  recomputed={tau_s_recomputed:.6g}  d_model={d_model}")
     print(f"test_roots={test_roots}  pairs={len(pairs)} (related={n_rel}, unrelated={len(pairs)-n_rel})")
-    tau_s = tau_s_loaded
+    # Camera-ready: use the calibration-root tau_s (paper Appendix B.1), as in benchmark_results.json
+    tau_s = float(json.loads((bdir / 'benchmark_results.json').read_text())['tau_s'])
+    print(f'tau_s used (calibration roots) = {tau_s:.6g}')
 
     # --- gate diagnostics: is the gate inert on this benchmark? -------------------
     ref_diag = [_diag_score(M) for Ms in phase1["root_signatures"] for M in Ms]

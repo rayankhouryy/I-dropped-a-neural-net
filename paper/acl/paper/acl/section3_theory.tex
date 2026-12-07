@@ -1,10 +1,12 @@
 \section{Residual Signatures for Lineage Verification}\label{sec:method}
 
-A residual block computes $x_{\ell+1} = x_\ell + F_\ell(x_\ell)$, where $F_\ell$ is the residual branch. For a branch with $K$ linear layers $W_1, \ldots, W_K$ interleaved with nonlinearities, the \emph{residual branch product} composes the linear factors, dropping nonlinearities:
+In this section, we build the lineage score from a few properties of residual networks. Multiplying the weight matrices of each residual branch gives a square branch product, which stays the same when hidden units are reordered or reciprocally rescaled. Training concentrates its trace (Sections~\ref{sec:trace-concentration} and~\ref{sec:mechanism}). Section~\ref{sec:signatures} removes this shared component to obtain CRS. Comparing signatures block by block gives the lineage score (Section~\ref{sec:lineage-score}). To pair projections or blocks, we use the Hungarian algorithm, which finds the best one-to-one matching from pairwise scores.
+
+Formally, a residual block computes $x_{\ell+1} = x_\ell + F_\ell(x_\ell)$, where $F_\ell$ is the residual branch. For a branch with $K$ linear layers $W_1, \ldots, W_K$ interleaved with nonlinearities, the \emph{residual branch product} composes the linear factors, dropping nonlinearities:
 \begin{equation}\label{eq:branch-product}
 M_\ell = W_K W_{K-1} \cdots W_1 \in \mathbb{R}^{d \times d}
 \end{equation}
-Individual factors $W_k$ are rectangular and do not share an input--output basis; their composed product maps the residual stream back into its own coordinate space, so its diagonal entries compare like with like. The exact factorization is architecture-dependent (Appendix~\ref{app:factorization}, Table~\ref{tab:factorization}).
+Individual factors $W_k$ are rectangular (for an MLP branch, $W_{\mathrm{in}} \in \mathbb{R}^{h \times d}$ and $W_{\mathrm{out}} \in \mathbb{R}^{d \times h}$, with hidden width $h$) and do not share an input--output basis; their composed product maps the residual stream back into its own coordinate space, so its diagonal entries compare like with like. The exact factorization is architecture-dependent (Appendix~\ref{app:factorization}, Table~\ref{tab:factorization}).
 
 \subsection{Trace Concentration in Branch Products}\label{sec:trace-concentration}
 
@@ -14,11 +16,11 @@ M_\ell = \tfrac{\mathrm{tr}(M_\ell)}{d} I + E_\ell
 \end{equation}
 where $\mathrm{tr}(E_\ell) = 0$. Traces are predominantly negative (Appendix~\ref{app:gpt2-details}); the score uses magnitude.
 
-The \emph{normalized trace concentration}~\citep{park2026idroppedneuralnet} measures this identity alignment:
+The \emph{normalized trace concentration}, which \citet{park2026idroppedneuralnet} calls the diagonal dominance ratio, measures this identity alignment:
 \begin{equation}\label{eq:dd-score}
-s(M) = \frac{|\mathrm{tr}(M)|}{\|M\|_F},
+s(M) = \frac{|\mathrm{tr}(M)|}{\|M\|_F}.
 \end{equation}
-the fraction of the matrix's energy along the identity direction, up to $\sqrt{d}$. Training moves energy into the identity component: correctly paired branch products score far above unpaired or untrained ones (Figure~\ref{fig:hero}b). The same study shows that the correct-pair score approaches $\sqrt{d}$ as the traceless residual $E$ shrinks, while mismatched projections yield $\mathbb{E}[s] \approx 1/\sqrt{d}$, a margin that grows with dimension.
+Training moves energy into the identity component: correctly paired branch products score far above unpaired or untrained ones (Figure~\ref{fig:hero}b). The same study bounds the correct-pair score by $\sqrt{d}$, with equality only for a scaled identity, and shows that mismatched projections score on the order of $1/\sqrt{d}$.
 
 \begin{table}[t]
 \centering
@@ -27,34 +29,32 @@ the fraction of the matrix's energy along the identity direction, up to $\sqrt{d
 \toprule
 Model & $L$ & Acc (\%) & AUC \\
 \midrule
-GPT-2~\citep{radford2019gpt2} & 12--48 & \textbf{100} & 1.00 \\
-BERT~\citep{devlin2019bert} & 12 & \textbf{100} & 0.97 \\
-LLaMA-2~\citep{touvron2023llama} & 32 & \textbf{100} & 1.00 \\
-Mistral~\citep{jiang2023mistral} & 32 & \textbf{100} & 1.00 \\
-Qwen2.5~\citep{yang2024qwen2} & 28 & \textbf{100} & 1.00 \\
-DeepSeek-R1~\citep{deepseek2025r1} & 32 & \textbf{100} & 1.00 \\
+GPT-2~\citep{radford2019gpt2} & 12--48 & 100 & \textbf{1.00} \\
+BERT~\citep{devlin2019bert} & 12 & 100 & 0.97 \\
+LLaMA-2~\citep{touvron2023llama} & 32 & 100 & \textbf{1.00} \\
+Mistral~\citep{jiang2023mistral} & 32 & 100 & \textbf{1.00} \\
+Qwen2.5~\citep{yang2024qwen2} & 28 & 100 & \textbf{1.00} \\
+R1-Distill~\citep{deepseek2025r1} & 32 & 100 & \textbf{1.00} \\
 \bottomrule
 \end{tabular}
 \caption{Trace concentration in MLP branch products across language model families. Pair accuracy measures correct within-block projection recovery via Hungarian matching. Random-init baselines: $\le 4\%$. See Appendix~\ref{app:path-breakdown} for per-path results and Appendix~\ref{app:gpt2-details} for GPT-2 scaling.}
 \label{tab:transformer-family}
 \end{table}
 
-This trace concentration is not specific to MLPs. Table~\ref{tab:transformer-family} shows that the phenomenon appears across six language model families. We extract architecture-aware branch products (Appendix~\ref{app:factorization}) from public checkpoints and apply Hungarian matching on the score matrix $s(i,j)$. Block-pairing accuracy reaches 100\% on the canonical MLP path across all families, against random-initialization baselines of at most 4\%; alternative factorizations show more variation (Table~\ref{tab:path-breakdown}). The extraction transfers across GELU~\citep{hendrycks2016gelu} and SwiGLU~\citep{shazeer2020swiglu} activations with no per-family tuning; only the factorization changes. The phenomenon also transfers to vision (ViT, ResNet) and speech (Whisper) architectures (Appendix~\ref{app:beyond-lm}), so we build lineage signatures on the trace-concentrated structure.
+This trace concentration is not specific to MLPs. Table~\ref{tab:transformer-family} shows that the phenomenon appears across six language model families. We extract architecture-aware branch products (Appendix~\ref{app:factorization}) from public checkpoints and apply Hungarian matching on the score matrix $s(i,j) = s(W^{(j)}_{\mathrm{out}} W^{(i)}_{\mathrm{in}})$, which scores block $i$'s input projection paired with block $j$'s output projection. Block-pairing accuracy reaches 100\% on the canonical MLP path across all families, against random-initialization baselines of at most 4\%; alternative factorizations show more variation (Table~\ref{tab:path-breakdown}). The extraction transfers across GELU~\citep{hendrycks2016gelu} and SwiGLU~\citep{shazeer2020swiglu} activations with no per-family tuning; only the factorization changes. The phenomenon also transfers to vision (ViT, ResNet) and speech (Whisper) architectures (Appendix~\ref{app:beyond-lm}), so we build lineage signatures on the trace-concentrated structure.
 
 \subsection{A Coupling-Based Account of Identity Alignment}\label{sec:mechanism}
 
-We propose a gradient-coupling account for the observed identity alignment. This is a plausible mechanism, not a proven cause.
+We propose a gradient-coupling account of the observed identity alignment and test it later in this section. The skip connection changes what the branch must learn. A plain layer must transmit the entire representation; a residual branch learns only a correction around an identity path that already transmits everything. This suggests a gradient consequence: $W_{\mathrm{in}}$ and $W_{\mathrm{out}}$ are the two ends of one correction, and the loss reaches both through the same branch. $\nabla W_{\mathrm{out}}$ depends on the branch input, a function of $W_{\mathrm{in}}$; $\nabla W_{\mathrm{in}}$ depends on the upstream gradient, which flows through $W_{\mathrm{out}}$. Their updates may therefore be correlated by construction. In a plain network no such pairing is privileged; every adjacent pair of layers is coupled equally, so no per-block signature can form.
 
-The skip connection changes what the branch must learn. A plain layer must transmit the entire representation; a residual branch learns only a correction around an identity path that already transmits everything. This suggests a gradient consequence: $W_{\mathrm{in}}$ and $W_{\mathrm{out}}$ are the two ends of one correction, and the loss reaches both through the same branch. $\nabla W_{\mathrm{out}}$ depends on the branch input, a function of $W_{\mathrm{in}}$; $\nabla W_{\mathrm{in}}$ depends on the upstream gradient, which flows through $W_{\mathrm{out}}$. Their updates may therefore be correlated by construction. In a plain network no such pairing is privileged; every adjacent pair of layers is coupled equally, so no per-block signature can form.
+Under this account, the correlation accumulates along the identity direction. The skip connection already carries the input, so the branch only learns a correction. Small coordinated corrections to an identity baseline accumulate along the diagonal.
 
-Under this account, the correlation accumulates along the identity direction because the skip means the branch learns a correction, not the full map. Small coordinated corrections to an identity baseline accumulate along the diagonal.
-
-A natural alternative account is dynamical isometry~\citep{pennington2017resurrecting}: if training enforced near-orthogonal block Jacobians $J = I + J_F$, identity alignment would follow as a byproduct of pressure toward $J \approx I$. This predicts trained Jacobians should be more orthogonal than at initialization. We test these accounts with four experiments. First, we train depth-24 residual MLPs on CIFAR-10~\citep{krizhevsky2009cifar} under seven initialization schemes; block-pairing accuracy starts at chance (${\leq}2.1\%$) and reaches 93--100\% after training for every converging scheme (Appendix~\ref{app:mechanism}, Table~\ref{tab:init-ablation}). Orthogonal initialization satisfies dynamical isometry exactly yet yields zero correct pairs at init, confirming the fingerprint requires training.
+A natural alternative account is dynamical isometry~\citep{pennington2017resurrecting}: if training enforced near-orthogonal block Jacobians $J = I + J_F$, identity alignment would follow as a byproduct of pressure toward $J \approx I$. This predicts trained Jacobians should be more orthogonal than at initialization. We test these accounts with four experiments. First, we train depth-24 residual MLPs on CIFAR-10~\citep{krizhevsky2009cifar} under seven initialization schemes; block-pairing accuracy starts at chance (${\leq}2.1\%$) and reaches 93--100\% after training for every converging scheme (Appendix~\ref{app:mechanism}, Table~\ref{tab:init-ablation}). Orthogonal initialization, the usual way to approach dynamical isometry, yields zero correct pairs at init, confirming the fingerprint requires training.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_rq1_gradient_coupling.pdf}
-\caption{(a) Gradient diagonality $g_{\mathrm{diag}}$ (blue) stays flat at ${\sim}0.15$ while the weight score $s$ (orange) rises to ${\sim}4.0$: individual gradient updates are not diagonal, but their accumulation is. (b) Shuffling $\nabla W_{\mathrm{out}}$ across blocks (orange) reduces the final score by 68\% compared to control (blue), providing evidence that within-block coupling contributes to the signal. (c) Injecting synthetic diagonal updates $\Delta W = -\varepsilon \cdot e_i^\top$ directly into weights builds the fingerprint from scratch without backpropagation, showing that coordinated identity-aligned updates can generate the observed structure.}
+\caption{Evidence for the gradient-coupling mechanism. (a) Gradient diagonality $g_{\mathrm{diag}}$ (blue) stays flat at ${\sim}0.15$ while the weight score $s$ (red) rises to ${\sim}4.0$, so the diagonal structure comes from accumulating many non-diagonal updates. (b) Shuffling $\nabla W_{\mathrm{out}}$ across blocks (orange) reduces the final score by 68\% compared to control (blue), providing evidence that within-block coupling contributes to the signal. (c) Injecting synthetic diagonal updates $\Delta W = -\varepsilon \cdot e_i^\top$ directly into weights builds the fingerprint from scratch without backpropagation, showing that coordinated identity-aligned updates can generate the observed structure.}
 \label{fig:mechanism-triad}
 \end{figure*}
 
@@ -64,33 +64,36 @@ Third, we measure Jacobian orthogonality across the GPT-2 family. Trained Jacobi
 
 Fourth, we track gradient diagonality during training (Figure~\ref{fig:mechanism-triad}a). The gradient product $g_{\mathrm{diag}}$ stays flat (${\sim}0.15$), so individual updates are not diagonal, yet the weight score climbs to ${\sim}4.0$. The diagonal structure emerges from accumulated correlated updates. Shuffling gradients across blocks reduces the fingerprint by 68\% (Figure~\ref{fig:mechanism-triad}b); injecting synthetic identity-aligned updates without backpropagation builds it from scratch (Figure~\ref{fig:mechanism-triad}c).
 
-\subsection{Centered Residual Signatures}\label{sec:signatures}
+\subsection{Centered Residual Signatures (CRS)}\label{sec:signatures}
 
-Trace concentration identifies valid trained pairings, not ancestry: independently trained models exhibit the same identity-aligned component. The verifier operates on the centered traceless remainder $E_\ell$, using trace concentration only to gate unreliable branches. The identity component is generic; $E_\ell$ is checkpoint-specific, surviving weight-preserving transformations but not reinitialization. On the GPT-2 benchmark, uncentered branch-product cosine similarity shows 0.027 spurious similarity between independent models; centering reduces this to 0.0015, an $18\times$ improvement (Appendix~\ref{app:centering-ablation}).
+Trace concentration identifies valid trained projection pairings. It cannot identify ancestry, because independently trained models exhibit the same identity-aligned component. The verifier operates on the centered traceless remainder $E_\ell$, using trace concentration only to gate unreliable branches. The identity component is generic. $E_\ell$ is checkpoint-specific: it survives weight-preserving transformations and is lost under reinitialization. On the GPT-2 benchmark, uncentered branch-product cosine similarity shows 0.028 spurious similarity between independent models, and centering reduces this to 0.0015, a $19\times$ improvement (Appendix~\ref{app:centering-ablation}).
 
-For each branch product $M_\ell$ we retain only the traceless remainder of decomposition~\eqref{eq:decomp}, normalized to a unit vector:
+For each branch product $M_\ell$ we retain only the traceless remainder $E_\ell$ of decomposition~\eqref{eq:decomp}, normalized to a unit vector:
 \begin{equation}\label{eq:centered-fingerprint}
-R_\ell = M_\ell - \tfrac{\mathrm{tr}(M_\ell)}{d} \cdot I, \quad
-\phi_\ell = \tfrac{\mathrm{vec}(R_\ell)}{\|\mathrm{vec}(R_\ell)\|_2}
+\phi_\ell = \frac{\mathrm{vec}(E_\ell)}{\|E_\ell\|_F}.
 \end{equation}
-$R_\ell = E_\ell$ from~\eqref{eq:decomp}. The signature $\phi_\ell$ carries checkpoint-specific geometry that weight-preserving transformations inherit and independent training cannot reproduce. Because $M_\ell$ is invariant under hidden permutation and reciprocal rescaling, so is every signature built on it (Section~\ref{sec:exp-laundering}).
+The signature $\phi_\ell$ carries checkpoint-specific geometry that weight-preserving transformations inherit and independent training cannot reproduce. Because $M_\ell$ is invariant under hidden permutation and reciprocal rescaling, so is every signature built on it (Section~\ref{sec:exp-laundering}).
 
-Given reference $A$ and suspect $B$ with $L$ blocks each, we form the similarity matrix $G_{ij} = \langle \phi^A_i, \phi^B_j \rangle$, gated by trace concentration (Appendix~\ref{app:verification}), and recover the block correspondence via the Hungarian algorithm~\citep{kuhn1955hungarian}:
-\begin{equation}\label{eq:hungarian}
-\pi^* = \arg\max_{\pi \in \mathcal{P}_L} \sum_{i} G_{i,\pi(i)}
+Given reference $A$ and suspect $B$ with $L_A$ and $L_B$ blocks, we form the $L_A \times L_B$ gated similarity matrix
+\begin{equation}\label{eq:gated}
+G_{ij} = \langle \phi^A_i, \phi^B_j \rangle \cdot \min\!\Big(\tfrac{s(M^A_i)}{\tau_s}, \tfrac{s(M^B_j)}{\tau_s}, 1\Big),
 \end{equation}
-For derived checkpoints preserving block order, $\pi^*$ should be the identity; recovering it without metadata confirms that signatures track block identity. Complexity: branch products $O(Ld^2 h)$, similarity matrix $O(L^2 d^2)$, assignment $O(L^3)$.
+where one threshold $\tau_s$ per benchmark, shared by both checkpoints, down-weights branches with weak trace concentration (Appendix~\ref{app:verification}). We match blocks one-to-one with the Hungarian algorithm~\citep{kuhn1955hungarian}, leaving the extra blocks of the deeper model unmatched when $L_A \neq L_B$:
+\begin{equation}\label{eq:hungarian}
+\pi^* = \arg\max_{\pi \in \mathcal{P}} \sum_{(i,j) \in \pi} G_{ij}
+\end{equation}
+For derived checkpoints that keep the depth and block order of their parent, $\pi^*$ should be the identity, and recovering it without metadata confirms that signatures track block identity. Someone who reuses a model may try to hide its origin by laundering the checkpoint, applying function-preserving changes that rewrite the weights while the model's outputs stay the same. Changes inside a block, such as permuting or rescaling hidden units, leave the signature unchanged. A permutation of the residual-stream coordinates instead changes every branch product, so a recovery step estimates this permutation from the weights alone and undoes it before scoring (Appendix~\ref{app:recovery}). Complexity: branch products $O(Ld^2 h)$, similarity matrix $O(L^2 d^2)$, block assignment $O(L^3)$, and recovery $O(Ld^2 + d^3)$.
 
 \subsection{Lineage Score and Verification}\label{sec:lineage-score}
 
-Trace concentration certifies trained residual structure, not ancestry: a verifier built on the trace score alone achieves AUROC$=$0.417 (Appendix~\ref{app:cifar-resnet}, Figure~\ref{fig:lineage-roc}). To distinguish lineage, we compare the centered signatures $\phi_\ell$. The lineage score averages signature similarity over aligned branches:
+On its own, trace concentration cannot detect ancestry. A verifier built only on the trace score reaches AUROC$=$0.417 (Appendix~\ref{app:roc}, Figure~\ref{fig:lineage-roc}). To distinguish lineage, we compare the centered signatures $\phi_\ell$. The lineage score averages the gated similarities along the assignment:
 \begin{equation}\label{eq:lineage-score}
-\mathcal{L}(A, B) = \frac{1}{L} \sum_{\ell=1}^{L} \langle \phi^A_\ell, \phi^B_{\pi^*(\ell)} \rangle
+\mathcal{L}(A, B) = \frac{1}{\min(L_A, L_B)} \sum_{(i,j) \in \pi^*} G_{ij}
 \end{equation}
-Each term is a cosine similarity, so $\mathcal{L} \in [-1,1]$ with $\mathcal{L}(A,A) = 1$. In practice, all observed scores are non-negative: related checkpoints score near 1, unrelated ones near 0, since independently initialized weights produce uncorrelated $E_\ell$. The score is symmetric.
+Each term is a gated cosine similarity, so $\mathcal{L} \in [-1,1]$, and $\mathcal{L}(A,A) = 1$ exactly when every branch of $A$ passes the gate. In practice, related checkpoints score near 1 and unrelated ones near 0, since independently initialized weights produce uncorrelated $E_\ell$. Because both checkpoints share $\tau_s$, the score is symmetric (Appendix~\ref{app:swap}).
 
 We calibrate against an empirical null distribution $\mathcal{N}_A = \{\mathcal{L}(A, U_j)\}$ from independently trained models $U_j$. The protocol returns \textsc{Related} if $\mathcal{L}(A,B)$ exceeds the maximum null score, and \textsc{Unrelated} otherwise. Let $\tau = \max_j \mathcal{L}(A, U_j)$:
 \begin{equation}\label{eq:verdict}
 V(A,B) = \textsc{Related} \;\Leftrightarrow\; \mathcal{L}(A,B) > \tau
 \end{equation}
-With $n$ null models, this yields a conformal p-value $\leq 1/(n+1)$. The guarantee requires exchangeability: descendants from the same root are not independent samples for calibration purposes, so the effective sample size is governed by the number of independent roots, not the number of pairwise comparisons. We report AUROC as the primary metric, which summarizes discrimination across thresholds without requiring specific false-positive rate claims. Compatibility (same $L$ and $d$) is checked before scoring; the protocol returns \textsc{Incompatible} otherwise. Memory: $O(L^2 + d^2)$ beyond the checkpoints.
+With $n$ null models, the smallest achievable conformal p-value is $1/(n+1)$, which is $0.125$ for our LLaMA-2 study ($n{=}7$). The guarantee requires exchangeability. Descendants from the same root are not independent samples for calibration, so the effective sample size is set by the number of independent roots, which is far smaller than the number of pairwise comparisons. We treat the margin between the weakest descendant and the strongest null score, together with Gap-$Z$ (Eq.~\ref{eq:gap-z}), as the primary evidence. AUROC serves as a threshold-free summary and reaches 1.0 for our score on the MLP and GPT-2 benchmarks (Table~\ref{tab:baselines}). These benchmarks have few independent roots, so this describes the separation we observe in our samples and does not by itself establish population-level performance. Different residual widths are first mapped onto each other (Appendix~\ref{app:depth-width}). Memory: $O(L^2 + d^2)$ beyond the checkpoints.

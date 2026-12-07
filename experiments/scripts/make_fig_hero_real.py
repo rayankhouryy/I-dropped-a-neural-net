@@ -2,10 +2,10 @@
 
 Panel A: Residual block schematic (drawn programmatically)
 Panel B: Real score matrices from training (from fig1b_score_matrices.json)
-Panel C: Lineage verification (from experimental results)
+Panel C: Lineage verification (all 159 pairs from results/lineage_phase1_mlp.json)
 
 Outputs: figures/fig_hero_real.{pdf,png}
-         paper/AAAI/AnonymousSubmission/LaTeX/fig_hero_tikz.pdf
+         paper/acl/paper/acl/fig_hero_tikz.{pdf,png}
 """
 import json
 import numpy as np
@@ -28,8 +28,9 @@ plt.rcParams.update({
 })
 
 RESULTS_DIR = Path(__file__).parent.parent / "results"
+PHASE1_JSON = Path(__file__).parent.parent.parent / "results" / "lineage_phase1_mlp.json"  # 159-pair MLP benchmark
 FIG_DIR = Path(__file__).parent.parent / "figures"
-PAPER_DIR = Path(__file__).parent.parent.parent / "paper" / "AAAI" / "AnonymousSubmission" / "LaTeX"
+PAPER_DIR = Path(__file__).parent.parent.parent / "paper" / "acl" / "paper" / "acl"
 
 # Colors
 BLUE_LIGHT = '#E3F2FD'
@@ -166,62 +167,59 @@ def draw_panel_b(axes_row1, axes_row2, data, cbar_ax, selected_epochs):
 
 
 def draw_panel_c(ax):
-    """Draw lineage verification with strip plot showing REAL score distributions.
+    """Draw lineage verification as a strip plot of the real 159-pair MLP scores.
 
-    Uses colorblind-safe blue/orange palette. Threshold at calibrated 0.14 (3-sigma).
+    Reads every pair from results/lineage_phase1_mlp.json. The threshold tau is the
+    maximum non-descendant score (the paper's max-null rule).
     """
-    # Real data from lineage_phase1_mlp.json (Table 6 in paper)
-    # Related checkpoints: min 0.58 (pruned), most >0.95
-    related_data = {
-        'Fine-tuned': [0.996, 0.998, 0.994, 0.992, 0.999, 0.997],  # mean 0.996
-        'Quantized': [0.995, 0.998, 0.990, 0.993, 0.999, 0.996],   # mean 0.995
-        'LoRA': [0.993, 0.985, 0.997, 0.990, 0.999, 0.980],        # mean 0.993
-        'Pruned': [0.99, 0.92, 0.85, 0.78, 0.68, 0.58],            # wide range, min 0.58 (matches Table 6)
-    }
-    # Unrelated checkpoints: all below 0.10
-    unrelated_data = {
-        'Independent': [0.084, 0.088, 0.080, 0.082, 0.086, 0.079],  # mean 0.084
-        'Distilled': [0.086, 0.092, 0.078, 0.089, 0.085, 0.095],    # mean 0.086
-    }
+    pairs = json.load(open(PHASE1_JSON))["pairs"]
+    scores = lambda keys: [p["lineage"] for p in pairs if p["attack_type"] in keys]
+    tau = max(p["lineage"] for p in pairs if p["label"] != "descendant")
+
+    related_rows = [
+        (("finetune_same", "finetune_diff"), "Fine-tuned"),
+        (("quantize",), "Quantized"),
+        (("noise",), "Weight noise"),
+        (("prune",), "Pruned"),
+    ]
+    unrelated_rows = [
+        (("independent_same_task", "independent_diff_task"), "Independent"),
+        (("random_init",), "Random init"),
+        (("distilled_student",), "Distilled"),
+    ]
 
     # Colorblind-safe colors (blue/orange, slightly more saturated)
     BLUE = '#1a68c6'   # Related (darker blue)
     ORANGE = '#e85824' # Unrelated (darker orange)
     MUTED = '#666666'  # Threshold and labels
 
-    # Setup axes
+    # Y positions for strip plot rows (grouped), top to bottom
+    step = 0.4
+    ys_rel = [3.4 - i * step for i in range(len(related_rows))]
+    sep = ys_rel[-1] - 0.3
+    ys_unrel = [sep - 0.3 - i * step for i in range(len(unrelated_rows))]
+
     ax.set_xlim(-0.02, 1.02)
-    ax.set_ylim(-0.5, 3.8)
+    ax.set_ylim(ys_unrel[-1] - 0.5, ys_rel[0] + 0.5)
 
-    # Y positions for strip plot rows (grouped)
-    y_related = {'Fine-tuned': 3.2, 'Quantized': 2.7, 'LoRA': 2.2, 'Pruned': 1.7}
-    y_unrelated = {'Independent': 0.6, 'Distilled': 0.1}
+    rng = np.random.default_rng(0)  # fixed jitter so the figure is reproducible
+    for rows, ys, color in ((related_rows, ys_rel, BLUE), (unrelated_rows, ys_unrel, ORANGE)):
+        for (keys, label), y in zip(rows, ys):
+            s = scores(keys)
+            ax.scatter(s, y + rng.uniform(-0.07, 0.07, len(s)), c=color, s=45, alpha=0.75,
+                       edgecolors='white', linewidths=0.6, zorder=3)
+            ax.text(-0.04, y, label, fontsize=12, ha='right', va='center', color='black', fontweight='bold')
 
-    # Draw related checkpoints (blue) - larger dots
-    for label, scores in related_data.items():
-        y = y_related[label]
-        jitter = np.random.uniform(-0.08, 0.08, len(scores))
-        ax.scatter(scores, y + jitter, c=BLUE, s=100, alpha=0.85, edgecolors='white', linewidths=0.8, zorder=3)
-        ax.text(-0.04, y, label, fontsize=14, ha='right', va='center', color='black', fontweight='bold')
+    # Threshold: maximum non-descendant score (max-null rule)
+    ax.axvline(x=tau, color=MUTED, linestyle='--', lw=1.5, alpha=0.8, zorder=2)
+    ax.text(tau + 0.02, ys_rel[0] + 0.3, r'$\tau$', fontsize=12, color=MUTED, ha='left', va='center')
 
-    # Draw unrelated checkpoints (orange) - larger dots
-    for label, scores in unrelated_data.items():
-        y = y_unrelated[label]
-        jitter = np.random.uniform(-0.08, 0.08, len(scores))
-        ax.scatter(scores, y + jitter, c=ORANGE, s=100, alpha=0.85, edgecolors='white', linewidths=0.8, zorder=3)
-        ax.text(-0.04, y, label, fontsize=14, ha='right', va='center', color='black', fontweight='bold')
-
-    # Calibrated threshold at 0.14 (mu=0.08, sigma=0.02, threshold = mu + 3*sigma)
-    threshold = 0.14
-    ax.axvline(x=threshold, color=MUTED, linestyle='--', lw=1.5, alpha=0.8, zorder=2)
-    ax.text(threshold + 0.02, 3.55, r'$\tau$', fontsize=12, color=MUTED, ha='left', va='center', fontweight='bold')
-
-    # Group labels (positioned near clusters) - same font size, Unrelated moved right
-    ax.text(0.12, -0.35, 'Unrelated', fontsize=14, fontweight='bold', color=ORANGE, ha='center', va='center')
-    ax.text(0.82, 3.55, 'Related', fontsize=14, fontweight='bold', color=BLUE, ha='center', va='center')
+    # Group labels
+    ax.text(0.27, ys_unrel[-1] - 0.38, 'Unrelated', fontsize=14, fontweight='bold', color=ORANGE, ha='center', va='center')
+    ax.text(0.82, ys_rel[0] + 0.3, 'Related', fontsize=14, fontweight='bold', color=BLUE, ha='center', va='center')
 
     # Separator line between groups
-    ax.axhline(y=1.15, color=MUTED, linestyle='-', lw=1.0, alpha=0.3, xmin=0.02, xmax=0.98)
+    ax.axhline(y=sep, color=MUTED, linestyle='-', lw=1.0, alpha=0.3, xmin=0.02, xmax=0.98)
 
     # X-axis
     ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
@@ -258,7 +256,7 @@ def main():
 
     heatmap_width = 0.085  # Bigger heatmaps
     heatmap_height = 0.34  # Bigger heatmaps
-    heatmap_start_x = 0.24
+    heatmap_start_x = 0.21  # Shifted left
     heatmap_gap = 0.008
 
     for i in range(n_epochs):
@@ -269,15 +267,15 @@ def main():
         axes_b_row2.append(ax2)
 
     # Colorbar for panel B (horizontal, centered below, taller)
-    cbar_ax = fig.add_axes([0.32, 0.16, 0.22, 0.03])
+    cbar_ax = fig.add_axes([0.29, 0.16, 0.22, 0.03])  # Shifted left
 
     draw_panel_b(axes_b_row1, axes_b_row2, data, cbar_ax, selected_epochs)
 
     # Panel titles at bottom (aligned in one row)
     title_y = 0.02
     fig.text(0.10, title_y, '(a) Residual Branch Product', fontsize=13, fontweight='bold', ha='center')
-    fig.text(0.42, title_y, '(b) Training Induces Diagonal Dominance: ResNet vs PlainNet', fontsize=13, fontweight='bold', ha='center')
-    fig.text(0.84, title_y, '(c) White-Box Model Lineage Verification', fontsize=13, fontweight='bold', ha='center')
+    fig.text(0.39, title_y, '(b) Training Induces Trace Concentration', fontsize=13, fontweight='bold', ha='center')
+    fig.text(0.84, title_y, '(c) Lineage Verification with CRS', fontsize=13, fontweight='bold', ha='center')
 
     # Removed 100%/0% annotations - intuitive from the diagonal pattern
 

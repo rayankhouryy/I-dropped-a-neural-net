@@ -232,16 +232,16 @@ def make_combined(data, out_path):
 
     Panel (b) removed as redundant with Figure 1(c).
     """
-    fig, ax = plt.subplots(figsize=(7, 5))
+    fig, ax = plt.subplots(figsize=(3.2, 3.0))
 
     # Increase font sizes globally for this figure
     plt.rcParams.update({
-        'font.size': 12,
-        'axes.titlesize': 14,
-        'axes.labelsize': 13,
-        'xtick.labelsize': 11,
-        'ytick.labelsize': 11,
-        'legend.fontsize': 11,
+        'font.size': 8.5,
+        'axes.titlesize': 9.5,
+        'axes.labelsize': 9,
+        'xtick.labelsize': 8,
+        'ytick.labelsize': 8,
+        'legend.fontsize': 8.5,
     })
 
     panel_b_roc_single(ax, data)
@@ -257,23 +257,23 @@ def panel_b_roc_single(ax, data):
     pairs = data['pairs']
     labels = np.array([1 if p['label'] == 'descendant' else 0 for p in pairs])
     score_metrics = [
-        ('lineage',   r'Residual-signature (ours)', '#0072B2', '-',  3.0),
-        ('diag_only', r'Diagonal-only (ablation)', '#D55E00', '--', 2.5),
+        ('lineage',   r'Ours', '#0072B2', '-',  1.8),
+        ('diag_only', r'Trace only', '#D55E00', '--', 1.5),
     ]
     for key, label, color, ls, lw in score_metrics:
         scores = [p.get(key, 0.0) for p in pairs]
         fpr, tpr, auroc = _roc_curve(scores, labels)
-        ax.plot(fpr, tpr, label=f'{label}  (AUROC={auroc:.3f})',
+        ax.plot(fpr, tpr, label=f'{label}\nAUROC = {auroc:.3f}',
                 color=color, linestyle=ls, linewidth=lw)
     ax.plot([0, 1], [0, 1], 'k--', alpha=0.3, linewidth=1)
-    ax.set_xlabel('False positive rate', fontsize=13)
-    ax.set_ylabel('True positive rate', fontsize=13)
-    ax.set_title('ROC: lineage detection', fontsize=14, fontweight='bold')
-    ax.legend(loc='lower right', fontsize=11, framealpha=0.95)
+    ax.set_xlabel('False positive rate', fontsize=9)
+    ax.set_ylabel('True positive rate', fontsize=9)
+    ax.set_title('ROC: lineage detection', fontsize=9.5, fontweight='bold')
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.3), ncol=2, fontsize=8.5, framealpha=0.95, columnspacing=1.2)
     ax.grid(True, alpha=0.3)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.02)
-    ax.tick_params(axis='both', labelsize=11)
+    ax.tick_params(axis='both', labelsize=8)
 
 
 def panel_b_roc_large(ax, data):

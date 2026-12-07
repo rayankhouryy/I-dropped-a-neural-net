@@ -1,0 +1,233 @@
+{
+ "n_anchor": 32000,
+ "orth": {
+  "score": 0.012776799203658646,
+  "pairs": [
+   {
+    "tinyllama_block": 0,
+    "llama2_block": 0,
+    "score": 0.07343435287475586
+   },
+   {
+    "tinyllama_block": 1,
+    "llama2_block": 1,
+    "score": 0.034804463386535645
+   },
+   {
+    "tinyllama_block": 2,
+    "llama2_block": 2,
+    "score": 0.02314625307917595
+   },
+   {
+    "tinyllama_block": 3,
+    "llama2_block": 4,
+    "score": 0.017206978052854538
+   },
+   {
+    "tinyllama_block": 4,
+    "llama2_block": 5,
+    "score": 0.014771752990782261
+   },
+   {
+    "tinyllama_block": 5,
+    "llama2_block": 3,
+    "score": 0.027897093445062637
+   },
+   {
+    "tinyllama_block": 6,
+    "llama2_block": 15,
+    "score": 0.004978245124220848
+   },
+   {
+    "tinyllama_block": 7,
+    "llama2_block": 13,
+    "score": 0.004248338285833597
+   },
+   {
+    "tinyllama_block": 8,
+    "llama2_block": 10,
+    "score": 0.00522974319756031
+   },
+   {
+    "tinyllama_block": 9,
+    "llama2_block": 9,
+    "score": 0.009027436375617981
+   },
+   {
+    "tinyllama_block": 10,
+    "llama2_block": 7,
+    "score": 0.015581438317894936
+   },
+   {
+    "tinyllama_block": 11,
+    "llama2_block": 6,
+    "score": 0.01734587922692299
+   },
+   {
+    "tinyllama_block": 12,
+    "llama2_block": 8,
+    "score": 0.010323857888579369
+   },
+   {
+    "tinyllama_block": 13,
+    "llama2_block": 12,
+    "score": 0.003872521687299013
+   },
+   {
+    "tinyllama_block": 14,
+    "llama2_block": 11,
+    "score": 0.005406491458415985
+   },
+   {
+    "tinyllama_block": 15,
+    "llama2_block": 14,
+    "score": 0.0038482334930449724
+   },
+   {
+    "tinyllama_block": 16,
+    "llama2_block": 16,
+    "score": 0.002945982851088047
+   },
+   {
+    "tinyllama_block": 17,
+    "llama2_block": 20,
+    "score": 0.0016731496434658766
+   },
+   {
+    "tinyllama_block": 18,
+    "llama2_block": 28,
+    "score": 0.001367218908853829
+   },
+   {
+    "tinyllama_block": 19,
+    "llama2_block": 23,
+    "score": 0.0013299566926434636
+   },
+   {
+    "tinyllama_block": 20,
+    "llama2_block": 22,
+    "score": 0.0013310658978298306
+   },
+   {
+    "tinyllama_block": 21,
+    "llama2_block": 17,
+    "score": 0.0013191296020522714
+   }
+  ]
+ },
+ "perm": {
+  "score": 0.002953694727197713,
+  "pairs": [
+   {
+    "tinyllama_block": 0,
+    "llama2_block": 0,
+    "score": 0.004420279059559107
+   },
+   {
+    "tinyllama_block": 1,
+    "llama2_block": 14,
+    "score": 0.002248761709779501
+   },
+   {
+    "tinyllama_block": 2,
+    "llama2_block": 4,
+    "score": 0.0029135532677173615
+   },
+   {
+    "tinyllama_block": 3,
+    "llama2_block": 16,
+    "score": 0.0025155730545520782
+   },
+   {
+    "tinyllama_block": 4,
+    "llama2_block": 9,
+    "score": 0.0035352115519344807
+   },
+   {
+    "tinyllama_block": 5,
+    "llama2_block": 2,
+    "score": 0.0032093883492052555
+   },
+   {
+    "tinyllama_block": 6,
+    "llama2_block": 3,
+    "score": 0.003918932750821114
+   },
+   {
+    "tinyllama_block": 7,
+    "llama2_block": 6,
+    "score": 0.004541498608887196
+   },
+   {
+    "tinyllama_block": 8,
+    "llama2_block": 13,
+    "score": 0.0031748097389936447
+   },
+   {
+    "tinyllama_block": 9,
+    "llama2_block": 11,
+    "score": 0.0038211699575185776
+   },
+   {
+    "tinyllama_block": 10,
+    "llama2_block": 5,
+    "score": 0.004280740860849619
+   },
+   {
+    "tinyllama_block": 11,
+    "llama2_block": 7,
+    "score": 0.0054679508320987225
+   },
+   {
+    "tinyllama_block": 12,
+    "llama2_block": 8,
+    "score": 0.005484874360263348
+   },
+   {
+    "tinyllama_block": 13,
+    "llama2_block": 10,
+    "score": 0.0031336103565990925
+   },
+   {
+    "tinyllama_block": 14,
+    "llama2_block": 15,
+    "score": 0.0029584416188299656
+   },
+   {
+    "tinyllama_block": 15,
+    "llama2_block": 1,
+    "score": 0.0017635681433603168
+   },
+   {
+    "tinyllama_block": 16,
+    "llama2_block": 12,
+    "score": 0.0023990741465240717
+   },
+   {
+    "tinyllama_block": 17,
+    "llama2_block": 18,
+    "score": 0.0018362017581239343
+   },
+   {
+    "tinyllama_block": 18,
+    "llama2_block": 25,
+    "score": 0.0009872540831565857
+   },
+   {
+    "tinyllama_block": 19,
+    "llama2_block": 22,
+    "score": 0.0004648872709367424
+   },
+   {
+    "tinyllama_block": 20,
+    "llama2_block": 29,
+    "score": 0.0009762899717316031
+   },
+   {
+    "tinyllama_block": 21,
+    "llama2_block": 17,
+    "score": 0.0009292125469073653
+   }
+  ]
+ }
+}

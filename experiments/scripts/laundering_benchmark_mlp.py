@@ -72,7 +72,7 @@ from lineage_phase1_mlp import (  # noqa: E402
     train_model,
 )
 
-TAU_S = 0.5  # matches lineage_benchmark_mlp.py (Table 6)
+TAU_S = None  # gate threshold; main() sets it to the min trace concentration over the reference roots
 
 # Method registry. Every scorer takes (ref_bundle, sus_bundle) numpy dicts.
 PRIMARY_METHODS = [
@@ -101,8 +101,9 @@ def bundle(model, Xv) -> dict:
     }
 
 
-def score_all(ref: dict, sus: dict, tau_s: float = TAU_S) -> dict:
+def score_all(ref: dict, sus: dict, tau_s: float = None) -> dict:
     """All methods for one (reference, suspect) pair. Pure numpy -> pool-safe."""
+    tau_s = TAU_S if tau_s is None else tau_s
     out = {}
     out["diagonal_dominance"], _, _ = ldet.lineage_score(ref["Ms"], sus["Ms"], tau_s)
     out["raw_aligned_frobenius"] = lraw.raw_aligned_frobenius(ref["raw"], sus["raw"])
@@ -124,9 +125,10 @@ def score_all(ref: dict, sus: dict, tau_s: float = TAU_S) -> dict:
 _REFS: dict = {}
 
 
-def _init_worker(refs: dict):
-    global _REFS
+def _init_worker(refs: dict, tau_s: float):
+    global _REFS, TAU_S
     _REFS = refs
+    TAU_S = tau_s
 
 
 def _score_job(job: tuple):
@@ -274,7 +276,7 @@ def aggregate(related_scores, unrelated_scores):
 # ------------------------------------------------------------------------ main
 
 def main():
-    global _ARGS
+    global _ARGS, TAU_S
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-refs", type=int, default=2)
     ap.add_argument("--n-per-descendant-type", type=int, default=3)
@@ -313,6 +315,8 @@ def main():
         f"expected {args.n_refs*args.n_per_descendant_type*5} descendants, got {len(descendants)}"
     print(f"Bank: {len(descendants)} related, {len(unrelated)} unrelated "
           f"({time.time()-t0:.1f}s)", flush=True)
+    TAU_S = ldet.choose_tau_s([refs[ri]["bundle"]["Ms"] for ri in sorted(refs)])
+    print(f"tau_s = {TAU_S:.4f} (min trace concentration over {len(refs)} reference roots)", flush=True)
 
     probes = lops.make_probes(args.in_dim, n=lops.N_PROBES, seed=12345)
 
@@ -342,12 +346,12 @@ def main():
 
     print(f"Scoring {len(jobs)} pair-jobs across {n_workers} workers...", flush=True)
     if n_workers <= 1:
-        _init_worker(ref_bundles)
+        _init_worker(ref_bundles, TAU_S)
         results = [_score_job(job) for job in jobs]
     else:
         with ProcessPoolExecutor(max_workers=n_workers,
                                  initializer=_init_worker,
-                                 initargs=(ref_bundles,)) as ex:
+                                 initargs=(ref_bundles, TAU_S)) as ex:
             results = list(ex.map(_score_job, jobs, chunksize=4))
 
     unrelated_scores = [r for r in results if r["variant"] == "_unrelated"]
@@ -439,6 +443,7 @@ def main():
                     "completeness_on_M": COMPLETENESS_METHODS},
         "gate_threshold": lops.GATE_THRESHOLD,
         "n_probes": lops.N_PROBES,
+        "tau_s": TAU_S,
         "summary": summary,
         "gate_deviations": {v: gate_by_variant[v] for v in variants},
         "gate_max_deviation": {v: (max(g["max_deviation"] for g in gate_by_variant[v])

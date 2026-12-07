@@ -98,6 +98,8 @@ def main():
 
     t0 = time.time()
     pairs = []
+    refs_Ms = []   # branch products of every reference root, for tau_s
+    pair_Ms = []   # (reference Ms, suspect Ms) per pair, in the same order as pairs
 
     for ref_idx in range(args.n_refs):
         target_key = 42 + ref_idx
@@ -107,6 +109,7 @@ def main():
         ref_model = fresh_model(args.depth, args.hidden, args.in_dim, seed=ref_idx)
         train_model(ref_model, X, y, epochs=args.epochs)
         ref = model_pack(ref_model, Xv)
+        refs_Ms.append(ref["Ms"])
         print(f"[ref {ref_idx}] trained")
 
         for donor_idx in range(args.n_donors_per_ref):
@@ -120,7 +123,8 @@ def main():
             for K in args.graft_ks:
                 suspect_model, idx_from_ref = layer_graft(ref_model, donor_model, K, seed=donor_seed + K)
                 sus = model_pack(suspect_model, Xv)
-                scores = score_pair(ref, sus, tau_s=0.5)
+                scores = score_pair(ref, sus, tau_s=0.5)  # our score is recomputed below with the computed tau_s
+                pair_Ms.append((ref["Ms"], sus["Ms"]))
                 pairs.append({
                     "ref": ref_idx, "donor": donor_idx, "regime": "graft",
                     "param": K, "fraction": K / args.depth,
@@ -133,7 +137,8 @@ def main():
             for w in args.merge_ws:
                 suspect_model = linear_merge(ref_model, donor_model, w)
                 sus = model_pack(suspect_model, Xv)
-                scores = score_pair(ref, sus, tau_s=0.5)
+                scores = score_pair(ref, sus, tau_s=0.5)  # our score is recomputed below with the computed tau_s
+                pair_Ms.append((ref["Ms"], sus["Ms"]))
                 pairs.append({
                     "ref": ref_idx, "donor": donor_idx, "regime": "merge",
                     "param": w, "fraction": float(w),
@@ -142,6 +147,15 @@ def main():
                 })
 
         print(f"[ref {ref_idx}] done; running total {len(pairs)} pairs")
+
+    # Gate threshold tau_s: the minimum trace concentration over all reference
+    # branches, as in lineage_benchmark_mlp.py (Appendix B.1). It needs every
+    # reference root, so our score is recomputed here, after all pairs exist.
+    # Only diagonal_dominance depends on tau_s; the baselines are unchanged.
+    tau_s = ldet.choose_tau_s(refs_Ms)
+    print(f"tau_s = {tau_s:.4f} (min over {len(refs_Ms)} reference roots)")
+    for p, (Ma, Mb) in zip(pairs, pair_Ms):
+        p["scores"]["diagonal_dominance"], _, _ = ldet.lineage_score(Ma, Mb, tau_s)
 
     # ----- summarise -----
     auroc_table = {"graft": {}, "merge": {}, "all": {}}
@@ -172,6 +186,7 @@ def main():
 
     out = {
         "config": vars(args),
+        "tau_s": tau_s,
         "n_pairs": len(pairs),
         "auroc": auroc_table,
         "spearman_with_fraction": spearman_table,

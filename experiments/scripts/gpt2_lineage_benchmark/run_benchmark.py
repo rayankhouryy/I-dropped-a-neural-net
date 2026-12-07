@@ -26,6 +26,12 @@ from .evaluation import (
 )
 
 
+def calibration_tau_s(roots_info, root_signatures) -> float:
+    """Gate threshold tau_s from the calibration roots only, so test roots never set it."""
+    calib = [Ms for info, Ms in zip(roots_info, root_signatures) if info["split"] == "calibration"]
+    return choose_tau_s(calib)
+
+
 def run_phase_roots(
     config: BenchmarkConfig,
     device: str = "cuda",
@@ -116,7 +122,7 @@ def run_phase_roots(
         torch.cuda.empty_cache()
 
     # Save phase 1 results
-    tau_s = choose_tau_s(root_signatures)
+    tau_s = calibration_tau_s(roots_info, root_signatures)
     phase1_data = {
         "roots_info": roots_info,
         "root_signatures": root_signatures,
@@ -335,7 +341,7 @@ def run_phase_evaluate(
 
     roots_info = phase1_data["roots_info"]
     root_signatures = phase1_data["root_signatures"]
-    tau_s = phase1_data["tau_s"]
+    tau_s = calibration_tau_s(roots_info, root_signatures)  # recomputed from calibration roots
     all_descendants = phase2_data["descendants"]
     all_students = phase2_data["students"]
 

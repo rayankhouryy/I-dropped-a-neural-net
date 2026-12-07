@@ -60,6 +60,9 @@ def create_main_figure():
         ax = fig.add_subplot(gs[0, col])
         axes_row.append(ax)
 
+        # WARNING: synthetic illustration, not GPT-2 data. Do not use for the paper.
+        # The paper's Figure 3 is drawn from real weights by staging_work/fig3_real/
+        # (gpt2_pairing_matrices.py + plot_fig3_log.py), 2026-11-27.
         # Create representative diagonal-dominant matrix
         np.random.seed(42 + col)
         M = np.random.uniform(0.5, 2.5, (n, n))
@@ -93,10 +96,7 @@ def create_main_figure():
     cbar.set_label('$s(i,j)$', fontsize=13)
     cbar.ax.tick_params(labelsize=11)
 
-    # Caption below
-    fig.text(0.5, 0.01,
-             'Block pairing score matrices: diagonal entries dominate → 100% pairing accuracy across all scales.',
-             ha='center', fontsize=12, style='italic', color='#333')
+    # The in-figure caption was removed for the camera-ready; the LaTeX caption covers it.
 
     plt.savefig('fig2_main_v3.png', dpi=150, bbox_inches='tight',
                 facecolor='white', edgecolor='none')
@@ -117,7 +117,7 @@ def create_appendix_trace_figure():
 
     # === Option C: Density plot (KDE) - PREFERRED ===
     # Use shared axes for consistency
-    fig_c, axes_c = plt.subplots(1, 4, figsize=(14, 3.5), sharey=True, sharex=True)
+    fig_c, axes_c = plt.subplots(1, 4, figsize=(7.2, 2.3), sharey=True, sharex=True)
 
     # First pass: compute all densities to find global y-max
     all_densities = []
@@ -175,12 +175,16 @@ def create_appendix_trace_figure():
     for ax in axes_c:
         ax.set_xlim(-7500, 3000)
         ax.set_ylim(0, y_max)
+        ax.set_xticks([-6000, -3000, 0])
+        ax.set_xticklabels(['$-$6k', '$-$3k', '0'])
+        ax.tick_params(labelsize=8.5)
+        ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f'{v * 1e4:g}'))
 
     # Only leftmost y-label
-    axes_c[0].set_ylabel('Density', fontsize=12)
+    axes_c[0].set_ylabel('Density ($\\times 10^{-4}$)', fontsize=9.5)
 
     # Shared x-axis label at bottom center
-    fig_c.text(0.5, 0.02, 'tr$(M)$', ha='center', fontsize=12)
+    fig_c.text(0.5, -0.02, 'tr$(M)$', ha='center', fontsize=9.5)
 
     # Add titles and legend row below titles
     from matplotlib.patches import Patch
@@ -191,18 +195,18 @@ def create_appendix_trace_figure():
 
     # First adjust layout, then add legend
     plt.tight_layout()
-    plt.subplots_adjust(top=0.82, bottom=0.15, wspace=0.08)
+    plt.subplots_adjust(top=0.74, bottom=0.17, wspace=0.08)
 
     # Model titles (no overlap now with more top space)
     for col, (short, frac_neg) in enumerate(zip(short_labels, frac_negs)):
-        axes_c[col].set_title(f'GPT-2 {short}', fontsize=12, fontweight='bold', pad=8)
+        axes_c[col].set_title(f'GPT-2 {short}', fontsize=9.5, fontweight='bold', pad=5)
         # Per-subplot percentage annotation (top-left corner, away from zero line)
         axes_c[col].text(0.03, 0.95, f'{frac_neg:.0%} neg', transform=axes_c[col].transAxes,
-                        ha='left', va='top', fontsize=9, color=COLOR_NEGATIVE, fontweight='bold')
+                        ha='left', va='top', fontsize=8, color=COLOR_NEGATIVE, fontweight='bold')
 
     # Legend ABOVE everything using figure coordinates
     fig_c.legend(handles=legend_elements, loc='upper center', ncol=2,
-                 fontsize=10, frameon=False, bbox_to_anchor=(0.5, 0.98))
+                 fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, 1.03))
     fig_c.savefig('fig2_appendix_trace_density.png', dpi=150, bbox_inches='tight',
                   facecolor='white', edgecolor='none')
     fig_c.savefig('fig2_appendix_trace_density.pdf', bbox_inches='tight',
@@ -353,44 +357,43 @@ def create_appendix_methods_figure():
     print('Saved fig2_appendix_methods_line.{png,pdf}')
 
     # === Option B: Line chart showing ALL 4 GPT-2 variants ===
-    fig_b, ax = plt.subplots(1, 1, figsize=(9, 5))
+    fig_b, ax = plt.subplots(1, 1, figsize=(3.05, 2.6))
 
     # All 4 model sizes
     x_pos = [0, 1, 2, 3]
-    x_labels = ['GPT-2\n124M\n(12 blks)', 'GPT-2\n355M\n(24 blks)',
-                'GPT-2\n774M\n(36 blks)', 'GPT-2\n1.5B\n(48 blks)']
+    x_labels = ['124M\n(12)', '355M\n(24)', '774M\n(36)', '1.5B\n(48)']
 
     # Diagonal Dominance
     ax.plot(x_pos, dd_accs, 'o-', color=COLOR_NEGATIVE,
-            linewidth=3, markersize=14, label='Diagonal Dominance (ours)')
+            linewidth=1.8, markersize=6, label='Ours')
     for i, v in enumerate(dd_accs):
-        ax.text(i, v + 0.04, f'{v:.0%}', fontsize=11, fontweight='bold',
+        ax.text(i, v + 0.04, f'{v:.0%}', fontsize=8, fontweight='bold',
                 color=COLOR_NEGATIVE, ha='center', va='bottom')
 
     # Frobenius
     ax.plot(x_pos, frob_accs, 's--', color=COLOR_POSITIVE,
-            linewidth=3, markersize=12, label='Frobenius')
+            linewidth=1.8, markersize=5.5, label='Frobenius')
     for i, v in enumerate(frob_accs):
-        offset = -0.07 if v < 0.6 else -0.06
-        ax.text(i, v + offset, f'{v:.0%}', fontsize=11, fontweight='bold',
-                color=COLOR_POSITIVE, ha='center', va='top')
+        ax.text(i, v + 0.05, f'{v:.0%}', fontsize=8, fontweight='bold',
+                color=COLOR_POSITIVE, ha='center', va='bottom')
 
     # Random
     ax.plot(x_pos, rand_accs, '^:', color=COLOR_NEUTRAL,
-            linewidth=2, markersize=10, label='Random baseline')
+            linewidth=1.3, markersize=5, label='Random')
     # Only label first and last for random to avoid clutter
-    ax.text(0, rand_accs[0] - 0.05, f'{rand_accs[0]:.0%}', fontsize=10,
-            color=COLOR_NEUTRAL, ha='center', va='top')
-    ax.text(3, rand_accs[3] - 0.05, f'{rand_accs[3]:.0%}', fontsize=10,
-            color=COLOR_NEUTRAL, ha='center', va='top')
+    ax.text(0, rand_accs[0] + 0.05, f'{rand_accs[0]:.0%}', fontsize=7.5,
+            color=COLOR_NEUTRAL, ha='center', va='bottom')
+    ax.text(3, rand_accs[3] + 0.05, f'{rand_accs[3]:.0%}', fontsize=7.5,
+            color=COLOR_NEUTRAL, ha='center', va='bottom')
 
-    ax.set_xlim(-0.3, 3.5)
-    ax.set_ylim(-0.08, 1.18)
+    ax.set_xlim(-0.35, 3.35)
+    ax.set_ylim(-0.12, 1.15)
     ax.set_xticks(x_pos)
-    ax.set_xticklabels(x_labels, fontsize=10)
+    ax.set_xticklabels(x_labels, fontsize=7.5)
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
-    ax.set_yticklabels(['0%', '25%', '50%', '75%', '100%'], fontsize=11)
-    ax.set_ylabel('Block Pairing Accuracy', fontsize=12)
+    ax.set_yticklabels(['0%', '25%', '50%', '75%', '100%'], fontsize=8)
+    ax.set_ylabel('Pairing accuracy', fontsize=8.5)
+    ax.set_xlabel('GPT-2 size (blocks)', fontsize=8)
     ax.axhline(1.0, color='black', linestyle='--', alpha=0.3, linewidth=1)
 
     # Remove spines for cleaner look
@@ -398,14 +401,11 @@ def create_appendix_methods_figure():
     ax.spines['right'].set_visible(False)
 
     # Legend - outside underneath the graph
-    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.12),
-              fontsize=11, frameon=True, ncol=3)
+    ax.legend(loc='center', bbox_to_anchor=(0.55, 0.3),
+              fontsize=7.5, frameon=True, framealpha=0.95, ncol=1, handlelength=2.2)
 
-    ax.set_title('Block Pairing Accuracy Across GPT-2 Scales',
-                 fontsize=13, fontweight='bold', pad=12)
 
     plt.tight_layout()
-    plt.subplots_adjust(bottom=0.2)
     fig_b.savefig('fig2_appendix_methods_slope.png', dpi=150, bbox_inches='tight',
                   facecolor='white', edgecolor='none')
     fig_b.savefig('fig2_appendix_methods_slope.pdf', bbox_inches='tight',

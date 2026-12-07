@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Axis & Variant & AUROC & Gap-$Z$ \\
+\midrule
+Gating & on (default) & 1.000 & +1387.9 \\
+       & off & 1.000 & +2269.1 \\
+\midrule
+Alignment & Hungarian (default) & 1.000 & +1387.9 \\
+          & fixed block order & 1.000 & +583.4 \\
+\midrule
+Aggregation & mean (default) & 1.000 & +1387.9 \\
+            & min & 1.000 & +2467.2 \\
+            & trimmed & 1.000 & +1139.4 \\
+\midrule
+Centering (under $P$) & centered & 0.425 & +0.9 \\
+                      & uncentered & 0.613 & +10.4 \\
+\bottomrule
+\end{tabular}
+\caption{Component ablation of the lineage scorer (test-root pairs). AUROC is saturated on the
+clean benchmark; Gap-$Z$ and behavior under a global residual permutation $P$ separate the
+components.}
+\label{tab:component-ablation}
+\end{table}

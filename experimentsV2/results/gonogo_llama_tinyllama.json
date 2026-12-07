@@ -1,0 +1,32 @@
+{
+ "tinyllama-1.1b": {
+  "n_anchor": 32000,
+  "dB": 2048,
+  "LB": 22,
+  "orth|un|hungarian": 0.012776799203658646,
+  "orth|un|hungarian_identity_frac": null,
+  "orth|fo|hungarian": 0.012550599253948101,
+  "orth|fo|hungarian_identity_frac": null,
+  "orth|seconds": 20.6,
+  "ls|un|hungarian": 0.009845670931760898,
+  "ls|un|hungarian_identity_frac": null,
+  "ls|fo|hungarian": 0.009743983762084761,
+  "ls|fo|hungarian_identity_frac": null,
+  "ls|seconds": 26.0,
+  "perm|un|hungarian": 0.002953694727197713,
+  "perm|un|hungarian_identity_frac": null,
+  "perm|fo|hungarian": 0.0031511867948045783,
+  "perm|fo|hungarian_identity_frac": null,
+  "perm|seconds": 28.3,
+  "random|un|hungarian": 0.0009819817522921685,
+  "random|un|hungarian_identity_frac": null,
+  "random|fo|hungarian": 0.0010000522703525019,
+  "random|fo|hungarian_identity_frac": null,
+  "random|seconds": 26.8,
+  "role": "null",
+  "repo": "TinyLlama/TinyLlama_v1.1",
+  "sha": "ff3c701f2424c7625fdefb9dd470f45ef18b02d6",
+  "fetch_seconds": 124.5,
+  "total_seconds": 226.4
+ }
+}

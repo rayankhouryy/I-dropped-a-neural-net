@@ -146,6 +146,7 @@ def main():
 
     t0 = time.time()
     pairs = []
+    ref_packs = {}  # pairs are scored after all references exist, so tau_s can use them all
     descendant_kinds = ["fine_tune", "fine_tune_new_target", "noise", "prune", "quantize"]
     nondesc_kinds = ["diff_seed_same_task", "distilled"]
 
@@ -158,27 +159,28 @@ def main():
         train_model(ref_model, X, y, epochs=args.epochs)
         ref = model_pack(ref_model, Xv)
         ref["eval_loss"] = eval_loss(ref_model, Xv, yv)
+        ref_packs[ref_idx] = ref
         print(f"[ref {ref_idx}] trained, eval_loss={ref['eval_loss']:.4f}")
 
         # ----- descendants -----
         for k in range(args.n_per_descendant_type):
             kid = descendant_fine_tune(ref_model, X, y, epochs=args.ft_epochs)
             pairs.append({"ref": ref_idx, "kind": "fine_tune", "label": 1,
-                          "scores": score_pair(ref, model_pack(kid, Xv), tau_s=0.5)})
+                          "pending": model_pack(kid, Xv)})
             X2, y2 = make_data(args.in_dim, n=2000, seed=200 + ref_idx * 10 + k,
                                target_key=target_key + 100 + k)
             kid = descendant_finetune_new_target(ref_model, X2, y2, epochs=args.ft_epochs)
             pairs.append({"ref": ref_idx, "kind": "fine_tune_new_target", "label": 1,
-                          "scores": score_pair(ref, model_pack(kid, Xv), tau_s=0.5)})
+                          "pending": model_pack(kid, Xv)})
             kid = descendant_noise(ref_model, sigma_rel=0.02, seed=ref_idx * 100 + k)
             pairs.append({"ref": ref_idx, "kind": "noise", "label": 1,
-                          "scores": score_pair(ref, model_pack(kid, Xv), tau_s=0.5)})
+                          "pending": model_pack(kid, Xv)})
             kid = descendant_prune(ref_model, sparsity=0.3, seed=ref_idx * 100 + k)
             pairs.append({"ref": ref_idx, "kind": "prune", "label": 1,
-                          "scores": score_pair(ref, model_pack(kid, Xv), tau_s=0.5)})
+                          "pending": model_pack(kid, Xv)})
             kid = descendant_quantize(ref_model, levels=256)
             pairs.append({"ref": ref_idx, "kind": "quantize", "label": 1,
-                          "scores": score_pair(ref, model_pack(kid, Xv), tau_s=0.5)})
+                          "pending": model_pack(kid, Xv)})
         print(f"[ref {ref_idx}] descendants done")
 
         # ----- non-descendants: same arch, different seed, same task -----
@@ -187,7 +189,7 @@ def main():
                                 seed=1000 + ref_idx * 100 + k)
             train_model(other, X, y, epochs=args.epochs)
             pairs.append({"ref": ref_idx, "kind": "diff_seed_same_task", "label": 0,
-                          "scores": score_pair(ref, model_pack(other, Xv), tau_s=0.5)})
+                          "pending": model_pack(other, Xv)})
 
         # ----- non-descendants: distilled student -----
         for k in range(args.n_distilled):
@@ -196,8 +198,14 @@ def main():
                                             depth=args.depth, hidden=args.hidden,
                                             in_dim=args.in_dim)
             pairs.append({"ref": ref_idx, "kind": "distilled", "label": 0,
-                          "scores": score_pair(ref, model_pack(stu, Xv), tau_s=0.5)})
+                          "pending": model_pack(stu, Xv)})
         print(f"[ref {ref_idx}] non-descendants done; running total {len(pairs)} pairs")
+
+    # Gate threshold tau_s: min trace concentration over all reference branches.
+    tau_s = ldet.choose_tau_s([ref_packs[i]["Ms"] for i in sorted(ref_packs)])
+    print(f"tau_s = {tau_s:.4f} (min over {len(ref_packs)} reference roots)")
+    for p in pairs:
+        p["scores"] = score_pair(ref_packs[p["ref"]], p.pop("pending"), tau_s)
 
     # ---------- AUROC table ----------
     labels = np.array([p["label"] for p in pairs])
@@ -225,6 +233,7 @@ def main():
 
     out = {
         "config": vars(args),
+        "tau_s": tau_s,
         "n_pairs": len(pairs),
         "auroc": auroc_table,
         "per_kind": perkind_table,

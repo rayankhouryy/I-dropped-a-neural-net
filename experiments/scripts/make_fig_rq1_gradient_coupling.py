@@ -120,15 +120,17 @@ def panel_a(ax, samples_per_seed, agg):
     ax.set_xlabel("Epoch")
     ax.set_ylabel(r"Gradient diagonality $g_{\mathrm{diag}}$", color="#1f77b4")
     ax.tick_params(axis="y", labelcolor="#1f77b4")
+    ax.spines["left"].set_color("#1f77b4")
     ax.spines["right"].set_visible(True)
+    ax.spines["top"].set_visible(True)
 
     ax2 = ax.twinx()
-    ax2.plot(eps, s_mean, marker="s", color="#d62728", linewidth=2.5,
+    ax2.plot(eps, s_mean, marker="s", color="#C62828", linewidth=2.5,
              linestyle="--", label=r"Weight score $s$")
-    ax2.fill_between(eps, s_mean - s_std, s_mean + s_std, alpha=0.2, color="#d62728")
-    ax2.set_ylabel(r"Weight score $s$", color="#d62728")
-    ax2.tick_params(axis="y", labelcolor="#d62728")
-    ax2.spines["right"].set_color("#d62728")
+    ax2.fill_between(eps, s_mean - s_std, s_mean + s_std, alpha=0.2, color="#C62828")
+    ax2.set_ylabel(r"Weight score $s$", color="#C62828")
+    ax2.tick_params(axis="y", labelcolor="#C62828")
+    ax2.spines["right"].set_color("#C62828")
 
     ax.set_title("Gradient vs. weight trajectory")
     ax.grid(True, alpha=0.3)
@@ -149,11 +151,13 @@ def panel_b(ax, part_b, agg):
         ax.errorbar(xs, ys, yerr=stds, marker=marker, color=color,
                     label=label, capsize=3, linewidth=2.0)
     ax.set_xlabel("Epoch")
-    ax.set_ylabel(r"Diagonal dominance $s$")
+    ax.set_ylabel(r"Normalized Trace Concentration $s$")
     ax.set_title("Shuffled gradient ablation")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15),
               ncol=2, framealpha=0.9)
     ax.grid(True, alpha=0.3)
+    ax.spines['top'].set_visible(True)
+    ax.spines['right'].set_visible(True)
 
 
 def panel_c(ax, part_c, agg):
@@ -170,11 +174,13 @@ def panel_c(ax, part_c, agg):
                     color=colors[eps_key], label=labels[eps_key],
                     capsize=3, linewidth=2.0)
     ax.set_xlabel("Injection step")
-    ax.set_ylabel(r"Diagonal dominance $s$")
+    ax.set_ylabel(r"Normalized Trace Concentration $s$")
     ax.set_title("Synthetic diagonal injection")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15),
               ncol=3, framealpha=0.9)
     ax.grid(True, alpha=0.3)
+    ax.spines['top'].set_visible(True)
+    ax.spines['right'].set_visible(True)
 
 
 def main():

@@ -2,273 +2,273 @@
   "variant": "D-mild",
   "method": "diagonal_dominance",
   "AUROC": 1.0,
-  "mean_related": 0.37129710640311225,
-  "min_related": 0.20934629978936592,
-  "mean_unrelated": 0.029582419479043023,
-  "max_unrelated": 0.04272708876565773,
+  "mean_related": 0.9848405474357788,
+  "min_related": 0.9502156026859545,
+  "mean_unrelated": 0.09819309108350062,
+  "max_unrelated": 0.12626716842267155,
   "n_pairs": 52,
   "related_scores": [
     {
       "ref": 0,
       "kind": "fine_tune",
-      "score": 0.3388582386846769
+      "score": 0.9996267048915006
     },
     {
       "ref": 0,
       "kind": "fine_tune_new_target",
-      "score": 0.20934629978936592
+      "score": 0.9506983975498372
     },
     {
       "ref": 0,
       "kind": "noise",
-      "score": 0.34244867577643195
+      "score": 0.999686390550662
     },
     {
       "ref": 0,
       "kind": "prune",
-      "score": 0.3260419414764941
+      "score": 0.9793097506114179
     },
     {
       "ref": 0,
       "kind": "quantize",
-      "score": 0.346316177560167
+      "score": 0.9999757653790566
     },
     {
       "ref": 0,
       "kind": "fine_tune",
-      "score": 0.3393881937712871
+      "score": 0.9996158659987111
     },
     {
       "ref": 0,
       "kind": "fine_tune_new_target",
-      "score": 0.2973479669786888
+      "score": 0.9660984807734956
     },
     {
       "ref": 0,
       "kind": "noise",
-      "score": 0.3423066296522445
+      "score": 0.9996685902970979
     },
     {
       "ref": 0,
       "kind": "prune",
-      "score": 0.32604195775611633
+      "score": 0.9793097507560221
     },
     {
       "ref": 0,
       "kind": "quantize",
-      "score": 0.3463161702940325
+      "score": 0.9999757653829516
     },
     {
       "ref": 0,
       "kind": "fine_tune",
-      "score": 0.3400378183578091
+      "score": 0.9996708053479801
     },
     {
       "ref": 0,
       "kind": "fine_tune_new_target",
-      "score": 0.21505588196691414
+      "score": 0.9521564275571157
     },
     {
       "ref": 0,
       "kind": "noise",
-      "score": 0.34032933788151115
+      "score": 0.9730306522471134
     },
     {
       "ref": 0,
       "kind": "prune",
-      "score": 0.3260419433332787
+      "score": 0.979309750782977
     },
     {
       "ref": 0,
       "kind": "quantize",
-      "score": 0.346316151893475
+      "score": 0.9999757653695949
     },
     {
       "ref": 1,
       "kind": "fine_tune",
-      "score": 0.43862004556596923
+      "score": 0.9994094963414022
     },
     {
       "ref": 1,
       "kind": "fine_tune_new_target",
-      "score": 0.4298433561841518
+      "score": 0.9702954571831441
     },
     {
       "ref": 1,
       "kind": "noise",
-      "score": 0.4446478332747707
+      "score": 0.9571834322141825
     },
     {
       "ref": 1,
       "kind": "prune",
-      "score": 0.3977942201927459
+      "score": 0.9786048906998854
     },
     {
       "ref": 1,
       "kind": "quantize",
-      "score": 0.44994254284049884
+      "score": 0.9999756496814705
     },
     {
       "ref": 1,
       "kind": "fine_tune",
-      "score": 0.43930596364765484
+      "score": 0.9994127562257606
     },
     {
       "ref": 1,
       "kind": "fine_tune_new_target",
-      "score": 0.35930054406748607
+      "score": 0.9502156026859545
     },
     {
       "ref": 1,
       "kind": "noise",
-      "score": 0.4472192492640882
+      "score": 0.9996621571169663
     },
     {
       "ref": 1,
       "kind": "prune",
-      "score": 0.39779422530836234
+      "score": 0.9786048904050553
     },
     {
       "ref": 1,
       "kind": "quantize",
-      "score": 0.44994254246320364
+      "score": 0.9999756496921648
     },
     {
       "ref": 1,
       "kind": "fine_tune",
-      "score": 0.43943919874414483
+      "score": 0.9993843094914703
     },
     {
       "ref": 1,
       "kind": "fine_tune_new_target",
-      "score": 0.37149473661072047
+      "score": 0.9561546774011151
     },
     {
       "ref": 1,
       "kind": "noise",
-      "score": 0.4436385868656172
+      "score": 0.9996480500131915
     },
     {
       "ref": 1,
       "kind": "prune",
-      "score": 0.3977942218588579
+      "score": 0.9786048907332299
     },
     {
       "ref": 1,
       "kind": "quantize",
-      "score": 0.44994254003260203
+      "score": 0.9999756496928354
     }
   ],
   "unrelated_scores": [
     {
       "ref": 0,
       "kind": "diff_seed_same_task",
-      "score": 0.030145961821549036
+      "score": 0.09675948277080162
     },
     {
       "ref": 0,
       "kind": "diff_seed_same_task",
-      "score": 0.030773339935142453
+      "score": 0.12342186245570007
     },
     {
       "ref": 0,
       "kind": "diff_seed_same_task",
-      "score": 0.025040020188174923
+      "score": 0.09077827431925806
     },
     {
       "ref": 0,
       "kind": "diff_seed_same_task",
-      "score": 0.029848557418334
+      "score": 0.10828619926469324
     },
     {
       "ref": 0,
       "kind": "diff_seed_same_task",
-      "score": 0.0265160991959982
+      "score": 0.09445523042054751
     },
     {
       "ref": 0,
       "kind": "diff_seed_same_task",
-      "score": 0.04047011264693964
+      "score": 0.1161522976038307
     },
     {
       "ref": 0,
       "kind": "diff_seed_same_task",
-      "score": 0.02590272594118418
+      "score": 0.0716524791139162
     },
     {
       "ref": 0,
       "kind": "diff_seed_same_task",
-      "score": 0.021659144363622426
-    },
-    {
-      "ref": 0,
-      "kind": "distilled",
-      "score": 0.02951177857768293
+      "score": 0.08422793803097345
     },
     {
       "ref": 0,
       "kind": "distilled",
-      "score": 0.02596488816599566
+      "score": 0.10753009044859456
     },
     {
       "ref": 0,
       "kind": "distilled",
-      "score": 0.02759846235529038
+      "score": 0.09491728490476445
+    },
+    {
+      "ref": 0,
+      "kind": "distilled",
+      "score": 0.1155355950284169
     },
     {
       "ref": 1,
       "kind": "diff_seed_same_task",
-      "score": 0.023134433124105368
+      "score": 0.08473434214961312
     },
     {
       "ref": 1,
       "kind": "diff_seed_same_task",
-      "score": 0.032119183281775786
+      "score": 0.0872165713836065
     },
     {
       "ref": 1,
       "kind": "diff_seed_same_task",
-      "score": 0.02707664038157665
+      "score": 0.08905266019118899
     },
     {
       "ref": 1,
       "kind": "diff_seed_same_task",
-      "score": 0.035135425747031164
+      "score": 0.10566051811718732
     },
     {
       "ref": 1,
       "kind": "diff_seed_same_task",
-      "score": 0.02432578499519296
+      "score": 0.05794294416694928
     },
     {
       "ref": 1,
       "kind": "diff_seed_same_task",
-      "score": 0.0211186993839234
+      "score": 0.08016425894646459
     },
     {
       "ref": 1,
       "kind": "diff_seed_same_task",
-      "score": 0.033904772316883394
+      "score": 0.09722783796388923
     },
     {
       "ref": 1,
       "kind": "diff_seed_same_task",
-      "score": 0.03734361899737455
+      "score": 0.1127607682521929
     },
     {
       "ref": 1,
       "kind": "distilled",
-      "score": 0.04272708876565773
+      "score": 0.12626716842267155
     },
     {
       "ref": 1,
       "kind": "distilled",
-      "score": 0.022819011341797854
+      "score": 0.1026723362721357
     },
     {
       "ref": 1,
       "kind": "distilled",
-      "score": 0.03767747959371385
+      "score": 0.1128318636096179
     }
   ]
 }

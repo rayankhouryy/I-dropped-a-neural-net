@@ -1,10 +1,10 @@
 \section{Experiments}\label{sec:experiments}
 
-% TODO: Section intro
+We compare our score with six baselines on two controlled benchmarks and apply it to public LLaMA-2 checkpoints (Section~\ref{sec:exp-baselines}), then test robustness to function-preserving checkpoint laundering (Section~\ref{sec:exp-laundering}) and to post-training transformations (Section~\ref{sec:exp-posttraining}).
 
 \subsection{Baseline Comparison}\label{sec:exp-baselines}
 
-We compare seven lineage detection methods on two controlled benchmarks with known ancestry: our centered residual signature, weight cosine similarity, aligned Frobenius distance, singular value distance (SVD), SVCCA, CKA, and IPGuard. For the MLP benchmark, we train 2 root models ($L{=}16$, $d{=}48$, input$=$16) for 120 epochs on synthetic regression tasks. From each root, we derive 15 descendants via fine-tuning on the same task (30 epochs), fine-tuning on a different synthetic target function (30 epochs), weight perturbation ($\sigma{=}0.02$), pruning (30\% sparsity), and quantization (8-bit), with 3 variants each. We also train 8 independent models per root using the same architecture but different random seeds, plus 3 distilled students per root ($T{=}2.0$, $\alpha_{\mathrm{CE}}{=}0.5$, 60 epochs) that learn to mimic the root's outputs. This yields 52 pairs: 30 positive (root $\to$ descendant) and 22 negative (16 independent + 6 distilled).
+We compare seven lineage detection methods on two controlled benchmarks with known ancestry: our CRS, weight cosine similarity, aligned Frobenius distance, singular value distance (SVD), SVCCA, CKA, and IPGuard. For the MLP benchmark, we train 2 root models ($L{=}16$, $d{=}16$, $h{=}48$) for 120 epochs on synthetic regression tasks. From each root, we derive 15 descendants via fine-tuning on the same task (30 epochs), fine-tuning on a different synthetic target function (30 epochs), weight perturbation ($\sigma{=}0.02$), pruning (30\% sparsity), and quantization (8-bit), with 3 variants each. We also train 8 independent models per root using the same architecture but different random seeds, plus 3 distilled students per root ($T{=}2.0$, $\alpha_{\mathrm{CE}}{=}0.5$, 60 epochs) that learn to mimic the root's outputs. This yields 52 pairs: 30 positive (root $\to$ descendant) and 22 negative (16 independent + 6 distilled).
 
 We construct a GPT-2 benchmark using ${\sim}$30M-parameter language models ($L{=}6$, $d{=}384$) trained for 3 epochs on TinyStories~\citep{eldan2023tinystories}. We train 8 root models and derive descendants via continued pretraining on TinyStories (1 epoch), LoRA merge ($r{=}8$, $\alpha{=}16$, 1 epoch), pruning (30/50/70\%), and quantization (8/6-bit). We also train distilled students ($T{=}2.0$, $\alpha_{\mathrm{CE}}{=}\alpha_{\mathrm{KL}}{=}0.5$, 2 epochs). Evaluating on the test-split roots (3 of 8) yields 45 pairs: 21 positive and 24 negative (3 distilled students plus 21 cross-root independent comparisons).
 
@@ -12,7 +12,7 @@ Each (reference, suspect) pair receives a binary label: positive if the suspect 
 \begin{equation}\label{eq:gap-z}
 \text{Gap-}Z = \frac{\mu_+ - \mu_-}{\sqrt{(\sigma_+^2 + \sigma_-^2)/2}}
 \end{equation}
-where $\mu_\pm$ and $\sigma_\pm$ are the means and standard deviations of the positive and negative score distributions. Gap-$Z$ measures effect size: values above $+3$ indicate non-overlapping distributions. Note that $\sigma_-$ is estimated from few independent roots (3 in GPT-2), so Gap-$Z$ values should be interpreted as approximate.
+where $\mu_\pm$ and $\sigma_\pm$ are the means and standard deviations of the positive and negative score distributions. Gap-$Z$ is an effect size, and values above $+3$ indicate little overlap. Because pairs share a small number of independent roots, we use Gap-$Z$ only as a descriptive measure of margin.
 
 \begin{table*}[!t]
 \centering
@@ -23,24 +23,24 @@ where $\mu_\pm$ and $\sigma_\pm$ are the means and standard deviations of the po
 \cmidrule(lr){4-5} \cmidrule(lr){6-7}
 Method & Type & Data-free & AUROC$\uparrow$ & Gap-$Z$$\uparrow$ & AUROC$\uparrow$ & Gap-$Z$$\uparrow$ \\
 \midrule
-Centered Residual Signature (ours) & Weight & \cmark & \textbf{1.00} & $+53.0$ & \textbf{1.00} & $\mathbf{+31.0}$ \\
-Weight Cosine             & Weight & \cmark & \textbf{1.00} & $\mathbf{+76.3}$ & \textbf{1.00} & $+30.7$ \\
-Aligned Frobenius         & Weight & \cmark & \textbf{1.00} & $+72.0$ & \textbf{1.00} & $+3.9$ \\
-Singular Value Distance   & Weight & \cmark & \textbf{1.00} & $+7.9$ & 0.73 & $+0.4$ \\
-SVCCA~\citep{raghu2017svcca}             & Activation & \xmark & \textbf{1.00} & $+45.4$ & 0.99 & $+3.7$ \\
-CKA~\citep{kornblith2019similarity}               & Activation & \xmark & 0.83 & $+8.6$ & 0.86 & $+1.9$ \\
-IPGuard~\citep{cao2021ipguard}           & Decision & \xmark & 0.70 & $-3.5$ & 0.91 & $+2.1$ \\
+CRS (Ours) & Weight & \cmark & \textbf{1.00} & $+51.6$ & \textbf{1.00} & $\mathbf{+31.0}$ \\
+Weight Cosine             & Weight & \cmark & \textbf{1.00} & $\mathbf{+229.5}$ & \textbf{1.00} & $+30.7$ \\
+Aligned Frobenius         & Weight & \cmark & \textbf{1.00} & $+30.2$ & \textbf{1.00} & $+3.9$ \\
+Singular Value Distance   & Weight & \cmark & \textbf{1.00} & $+5.4$ & 0.73 & $+0.4$ \\
+SVCCA~\citep{raghu2017svcca}             & Activation & \xmark & \textbf{1.00} & $+8.2$ & 0.99 & $+3.7$ \\
+CKA~\citep{kornblith2019similarity}               & Activation & \xmark & 0.85 & $+1.9$ & 0.86 & $+1.9$ \\
+IPGuard~\citep{cao2021ipguard}           & Decision & \xmark & 0.70 & $+0.3$ & 0.91 & $+2.1$ \\
 \bottomrule
 \end{tabular}
-\caption{Lineage detection baselines on MLP and GPT-2 benchmarks. Data-free methods operate directly on weights without probe samples.}
+\caption{Baseline comparison for lineage detection. We test whether each method can distinguish checkpoints that share weight ancestry (fine-tuned, pruned, quantized) from independently trained models. MLP benchmark: 52 checkpoint pairs with known ground truth. GPT-2 benchmark: 45 pairs from 30M-parameter language models. Weight-space methods (\cmark\ = data-free) match or exceed activation-based methods that require forward passes. See Section~\ref{sec:exp-baselines}.}
 \label{tab:baselines}
 \end{table*}
 
-Table~\ref{tab:baselines} compares the seven methods across both benchmarks. On MLP, four weight-space methods achieve AUROC$=$1.0: ours, weight cosine, aligned Frobenius, and singular-value distance. SVCCA also achieves perfect discrimination but requires forward passes through both models. CKA and IPGuard underperform (AUROC$=$0.83 and 0.70), with IPGuard's negative Gap-$Z$ indicating it sometimes ranks non-descendants higher than descendants.
+Table~\ref{tab:baselines} compares the seven methods across both benchmarks. On MLP, four weight-space methods achieve AUROC$=$1.0: ours, weight cosine, aligned Frobenius, and singular-value distance. SVCCA also achieves perfect discrimination but requires forward passes through both models. CKA and IPGuard underperform (AUROC$=$0.85 and 0.70), and IPGuard's near-zero Gap-$Z$ shows its scores for descendants and non-descendants largely overlap.
 
-The GPT-2 results reveal which methods generalize. Three weight-space methods maintain AUROC$=$1.0: ours, weight cosine, and aligned Frobenius. Singular-value distance degrades substantially (AUROC$=$0.73), suggesting sensitivity to the higher-dimensional weight matrices in transformer MLPs. Among activation-based methods, SVCCA remains strong (0.99) while CKA stays weak (0.86). IPGuard improves on GPT-2 (0.91) but still lags behind weight-space approaches.
+On GPT-2, three weight-space methods maintain AUROC$=$1.0: ours, weight cosine, and aligned Frobenius. Singular-value distance degrades (AUROC$=$0.73), suggesting sensitivity to the higher-dimensional weight matrices in transformer MLPs. Among activation-based methods, SVCCA remains strong (0.99) while CKA stays weak (0.86). IPGuard improves on GPT-2 (0.91) but still lags behind weight-space approaches.
 
-We validate on public checkpoints (Table~\ref{tab:real-llm-baselines}): comparing LLaMA-2-7B-base against 3 documented derivatives and 7 independently trained models that share identical architecture (32 layers, $d{=}4096$, intermediate$=$11008, SwiGLU). The derivatives produce high scores ($\mathcal{L}$: 0.995, 0.996, 0.336) while all 7 independent models score $|\mathcal{L}| < 5 \times 10^{-5}$.
+We validate on public checkpoints (Table~\ref{tab:real-llm-baselines}): comparing LLaMA-2-7B-base against 3 documented derivatives and 7 independently trained models that share identical architecture ($L{=}32$, $d{=}4096$, $h{=}11008$, SwiGLU). The derivatives produce high scores ($\mathcal{L}$: 0.995, 0.996, 0.337) while all 7 independent models score $|\mathcal{L}| < 6 \times 10^{-5}$. A second public study uses Pythia-160M~\citep{biderman2023pythia}, whose nine independently seeded re-trainings of \texttt{pythia-160m}~\citep{vanderwal2025polypythias} form the null pool (Appendix~\ref{app:pythia}). SFT, DPO, and five PPO descendants score at least 0.998, and a chess fine-tune of the deduplicated release scores 0.333. The re-seeded models score below $1.3\times10^{-3}$ against either base (Table~\ref{tab:pythia}).
 
 \begin{table}[t]
 \centering\small
@@ -50,31 +50,31 @@ Suspect & Score ($\mathcal{L}$) \\
 \midrule
 \multicolumn{2}{@{}l}{\textit{Descendants}} \\
 \quad Llama-2-7B-chat~\citep{touvron2023llama}   & $0.995$ \\
-\quad Vicuna-7B~\citep{chiang2023vicuna}         & $0.996$ \\
-\quad CodeLlama-7B~\citep{roziere2023code}      & $0.336$ \\
+\quad Vicuna-7B-v1.5~\citep{chiang2023vicuna}    & $0.996$ \\
+\quad CodeLlama-7B~\citep{roziere2023code}      & $0.337$ \\
 \midrule
 \multicolumn{2}{@{}l}{\textit{Non-descendants}} \\
-\quad OpenLLaMA-7B~\citep{geng2023openllama}      & $4\mathrm{e}{-}4$ \\
-\quad OpenLLaMA-7B-v2~\citep{geng2023openllama}   & $-2\mathrm{e}{-}5$ \\
-\quad Amber~\citep{liu2023llm360}                 & $-3\mathrm{e}{-}5$ \\
-\quad Baichuan-7B~\citep{yang2023baichuan}        & $-5\mathrm{e}{-}5$ \\
-\quad Baichuan2-7B~\citep{yang2023baichuan}       & $-5\mathrm{e}{-}6$ \\
-\quad InternLM-7B~\citep{cai2024internlm2}        & $2\mathrm{e}{-}5$ \\
-\quad Yi-6B~\citep{young2024yi}                   & $2\mathrm{e}{-}5$ \\
+\quad OpenLLaMA-7B~\citep{geng2023openllama}      & $5.1\mathrm{e}{-}5$ \\
+\quad OpenLLaMA-7B-v2~\citep{geng2023openllama}   & $-2.2\mathrm{e}{-}5$ \\
+\quad Amber~\citep{liu2023llm360}                 & $-3.3\mathrm{e}{-}5$ \\
+\quad Baichuan-7B~\citep{baichuan2023baichuan7b}        & $-4.7\mathrm{e}{-}5$ \\
+\quad Baichuan2-7B~\citep{yang2023baichuan}       & $-4.5\mathrm{e}{-}6$ \\
+\quad InternLM-7B~\citep{internlm2023internlm}        & $2.4\mathrm{e}{-}5$ \\
+\quad Yi-6B~\citep{young2024yi}                   & $2.3\mathrm{e}{-}5$ \\
 \bottomrule
 \end{tabular}
-\caption{Public checkpoint case study (LLaMA-2 family). Descendants score $\mathcal{L} \geq 0.3$; all 7 independent models score $|\mathcal{L}| < 5 \times 10^{-5}$.}
+\caption{Public checkpoint case study (LLaMA-2 family), scored with the ungated diagonal score of Appendix~\ref{app:pythia}. Descendants score $\mathcal{L} \geq 0.3$, and all 7 independent models score $|\mathcal{L}| < 6 \times 10^{-5}$.}
 \label{tab:real-llm-baselines}
 \end{table}
 
 
 \subsection{Robustness Under Function-Preserving Checkpoint Laundering}\label{sec:exp-laundering}
 
-Table~\ref{tab:baselines} shows that all weight-space baselines achieve strong results on clean benchmarks. We now test a more stringent condition: \emph{function-preserving laundering}, where an adversary disguises a stolen model by rearranging its internal structure (shuffling neurons or rescaling weights) without changing what the model computes. We evaluate all weight-space baselines plus Re-Basin+scale~\citep{ainsworth2023git}, which recovers alignment via $L$ Hungarian assignments per model pair.
+Table~\ref{tab:baselines} shows that all weight-space baselines achieve strong results on clean benchmarks. We next evaluate a more stringent condition: \emph{function-preserving laundering}, where an adversary disguises a stolen model by rearranging its internal structure (shuffling neurons or rescaling weights) without changing what the model computes. We evaluate all weight-space baselines plus Re-Basin+scale~\citep{ainsworth2023git}, which recovers alignment via $L$ Hungarian assignments per model pair.
 
-To generate reliably laundered checkpoints, we use two function-preserving operations. Per-block permutation (P) reorders hidden units ($W_{\mathrm{in}} \leftarrow P W_{\mathrm{in}}$, $W_{\mathrm{out}} \leftarrow W_{\mathrm{out}} P^\top$); reciprocal rescaling (D) scales them ($W_{\mathrm{in}} \leftarrow D W_{\mathrm{in}}$, $W_{\mathrm{out}} \leftarrow W_{\mathrm{out}} D^{-1}$). These are the natural function-preserving symmetries of MLP blocks: P exploits neuron-ordering equivalence; D exploits positive homogeneity of ReLU-family activations. Orthogonal rotation $Q$ of the residual stream ($M \mapsto QMQ^\top$) would also cancel in the branch product, but is not function-preserving for models with learned LayerNorm or RMSNorm parameters (Limitations). Re-Basin+scale can recover alignment under P and D, but at higher computational cost: it solves $L$ Hungarian assignments per pair ($O(Ld^3)$), while our method computes branch products directly ($O(Ld^2 h)$). All laundered variants pass a function-preservation gate: the model's outputs change by at most $10^{-4}$.
+To generate reliably laundered checkpoints, we use two function-preserving operations. Per-block permutation (P) reorders hidden units ($W_{\mathrm{in}} \leftarrow P W_{\mathrm{in}}$, $W_{\mathrm{out}} \leftarrow W_{\mathrm{out}} P^\top$); reciprocal rescaling (D) scales them ($W_{\mathrm{in}} \leftarrow D W_{\mathrm{in}}$, $W_{\mathrm{out}} \leftarrow W_{\mathrm{out}} D^{-1}$). These are the natural function-preserving symmetries of MLP blocks: P exploits neuron-ordering equivalence; D exploits positive homogeneity of ReLU-family activations. A change of the residual basis $Q$ does not cancel in the branch product, which becomes $QMQ^\top$. With RMSNorm, a dense rotation is function-preserving once the learned gains are folded into the adjacent weights~\citep{3737916.3741096}, and Appendix~\ref{app:depth-width} undoes it. Coordinate permutations do preserve the function, and recovery undoes them (Appendix~\ref{app:recovery}). Re-Basin+scale can recover alignment under P and D, but at higher computational cost: it solves $L$ Hungarian assignments per pair ($O(Ld^3)$), while our method computes branch products directly ($O(Ld^2 h)$). All laundered variants pass a function-preservation gate: the model's outputs change by at most $10^{-4}$.
 
-We take the 52-pair MLP benchmark ($L{=}16$, $d{=}48$) and launder six variants: none (baseline), P (random permutation per block), D$_\mathrm{m}$ (mild rescaling, log-uniform $[0.5,2]$), D$_\mathrm{s}$ (strong rescaling, log-uniform $[0.1,10]$), PD (permutation then rescaling), and PDFT (PD followed by 5 epochs fine-tuning). We also run P on the GPT-2 benchmark but cannot run D variants because GPT-2 uses GELU activation, which is not positively homogeneous ($\mathrm{GELU}(\alpha x) \neq \alpha \cdot \mathrm{GELU}(x)$), so rescaling is not function-preserving.
+We take the 52-pair MLP benchmark ($L{=}16$, $d{=}16$, $h{=}48$) and launder six variants: none (baseline), P (random permutation per block), D$_\mathrm{m}$ (mild rescaling, log-uniform $[0.5,2]$), D$_\mathrm{s}$ (strong rescaling, log-uniform $[0.1,10]$), PD (permutation then rescaling), and PDFT (PD followed by 5 epochs fine-tuning). We also run P on the GPT-2 benchmark but cannot run D variants because GPT-2 uses GELU activation, which is not positively homogeneous ($\mathrm{GELU}(\alpha x) \neq \alpha \cdot \mathrm{GELU}(x)$), so rescaling is not function-preserving.
 
 \begin{table}[t]
 \centering
@@ -88,7 +88,7 @@ Cond. & Bench & \textbf{Ours} & Re-Basin & Al.~Frob & SVD & W.~Cos \\
 \midrule
 \multirow{2}{*}{P}
   & MLP & \textbf{1.0} & \textbf{1.0} & 0.50 & \textbf{1.0} & 0.86 \\
-  & GPT-2 & \textbf{1.0} & \textbf{1.0} & \textbf{1.0} & 0.76 & \textbf{1.0}$^\dagger$ \\
+  & GPT-2 & \textbf{1.0} & \textbf{1.0} & \textbf{1.0} & 0.73 & \textbf{1.0}$^\dagger$ \\
 \midrule
 D$_\mathrm{m}$ & MLP & \textbf{1.0} & \textbf{1.0} & \textbf{1.0} & 0.0 & \textbf{1.0} \\
 D$_\mathrm{s}$ & MLP & \textbf{1.0} & \textbf{1.0} & 0.0 & 0.0 & \textbf{1.0} \\
@@ -100,42 +100,45 @@ PDFT & MLP & \textbf{1.0} & \textbf{1.0} & 0.0 & 0.0 & 0.80 \\
   & GPT-2 & \textbf{5} & 388 & 25 & 1438 & 50 \\
 \bottomrule
 \end{tabular}
-\caption{AUROC under function-preserving laundering. P$=$permutation, D$_\mathrm{m/s}$$=$mild/strong rescaling, Lat.$=$latency (ms). Our method and Re-Basin maintain AUROC$=$1.0 across all conditions; raw baselines collapse. Ours is 2$\times$ faster on MLP, 76$\times$ faster on GPT-2. $^\dagger$Weight cosine scores collapse 97\% (see Appendix~\ref{app:laundering-gapz}).}
+\caption{AUROC under function-preserving laundering. P$=$permutation, D$_\mathrm{m/s}$$=$mild/strong rescaling, Lat.$=$latency (ms). Our method and Re-Basin maintain AUROC$=$1.0 across all within-block conditions; raw baselines collapse. Ours is 2$\times$ faster on MLP, 76$\times$ faster on GPT-2. $^\dagger$Weight cosine scores collapse 97\% (see Appendix~\ref{app:laundering-gapz}).}
 \label{tab:laundering}
 \end{table}
 
-Table~\ref{tab:laundering} compares methods under laundering. Our signature and Re-Basin+scale both maintain AUROC$=$1.0 across all conditions, while raw baselines collapse: aligned Frobenius drops to 0.50 under permutation on MLP and 0.0 under strong rescaling; SVD fails rescaling entirely; weight cosine degrades to 0.80 under PD. Aligned Frobenius retains AUROC$=$1.0 on GPT-2 under permutation, but this is an artifact of the block-level Hungarian assignment: with only 6 blocks (vs.\ 16 in MLP), per-block norm statistics remain distinctive enough to recover correct layer correspondence even when within-block similarity is destroyed. The Gap-$Z$ margin still collapses from $+72$ to $+3.9$ (Appendix~\ref{app:laundering-gapz}). The key differentiator is computational cost. Re-Basin+scale solves $L$ Hungarian assignments per pair ($O(Ld^3)$ complexity), while our method computes branch products directly ($O(Ld^2 h)$). This yields 2$\times$ speedup on MLP (0.4ms vs 0.8ms) and 76$\times$ speedup on GPT-2 (5ms vs 388ms; see Appendix~\ref{app:latency} for detailed statistics). Our method achieves invariance algebraically, with no alignment search.
+Table~\ref{tab:laundering} compares methods under within-block laundering. Our signature and Re-Basin+scale both maintain AUROC$=$1.0 across all conditions, while raw baselines collapse: aligned Frobenius drops to 0.50 under permutation on MLP and 0.0 under strong rescaling; SVD fails rescaling entirely; weight cosine degrades to 0.80 under PD. Aligned Frobenius keeps AUROC$=$1.0 on GPT-2 because its 6 blocks stay distinguishable by their norms. Its Gap-$Z$ is only $+3.9$ there, against $+31.0$ for our score, and on MLP, permutation collapses it from $+30.2$ to $-0.1$ (Appendix~\ref{app:laundering-gapz}). The key differentiator is computational cost, since Re-Basin+scale needs $L$ Hungarian assignments per pair. Our method is 2$\times$ faster on MLP (0.4 vs 0.8\,ms) and 76$\times$ faster on GPT-2 (5 vs 388\,ms, Appendix~\ref{app:latency}). Our method needs no alignment search for within-block permutation and rescaling, and a permutation of the residual coordinates adds one $d \times d$ assignment per pair (Appendix~\ref{app:recovery}).
 
-AUROC alone understates the difference: weight cosine's Gap-$Z$ collapses from $+76$ to $+2$ under permutation (Appendix~\ref{app:laundering-gapz}), while our signature maintains Gap-$Z \approx +53$ across all conditions.
+AUROC alone understates the difference: weight cosine's Gap-$Z$ collapses from $+230$ to $+2$ under permutation (Appendix~\ref{app:laundering-gapz}), while our signature stays at $+51.6$ under every within-block condition on MLP and at $+44.9$ after additional fine-tuning (PDFT).
 
-We replicate on public checkpoints from four 7B-scale model families (Table~\ref{tab:laundering-llm}): LLaMA-2~\citep{touvron2023llama}, LLaMA-3~\citep{grattafiori2024llama3}, Mistral~\citep{jiang2023mistral}, and Qwen2.5~\citep{yang2024qwen2}. For each base model and its fine-tuned derivative, we shuffle hidden units in the derivative's MLP layers and measure how much the lineage scores change. Our score is unaffected ($\Delta\mathcal{L} < 10^{-7}$); weight cosine loses ${\sim}95\%$ of its signal.
+Permuting the residual-stream coordinates of each descendant keeps its function but lowers our AUROC to 0.39 on GPT-2 and 0.37 on MLP. With the recovery step of Section~\ref{sec:signatures}, our score and every baseline that the permutation degrades return to AUROC$=$1.0 (Table~\ref{tab:recovery}). Recovery is partial on the three 70\%-pruned GPT-2 descendants. Their scores fall from 0.85--0.86 to 0.71--0.77, still about 190$\times$ the largest negative score (Appendix~\ref{app:recovery}).
+
+We replicate on public checkpoints from four model families (Table~\ref{tab:laundering-llm}): LLaMA-2~\citep{touvron2023llama}, LLaMA-3.1~\citep{grattafiori2024llama3}, Mistral~\citep{jiang2023mistral}, and Qwen2.5~\citep{yang2024qwen2}. For each base model and its fine-tuned derivative, we shuffle hidden units in the derivative's MLP layers and measure how much the lineage scores change. Our score is unaffected ($\Delta\mathcal{L} < 10^{-7}$); weight cosine loses ${\sim}95\%$ of its signal.
 
 \begin{table}[t]
 \centering
 \small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llcc@{}}
 \toprule
 Base & Suspect & Relation & $\Delta$W.cos \\
 \midrule
 LLaMA-2 7B & Chat & derivative & 0.993 \\
-LLaMA-3 8B & Instruction-tuned & derivative & 0.949 \\
+LLaMA-3.1 8B & Instruction-tuned & derivative & 0.949 \\
 Mistral 7B & Instruction-tuned & derivative & 0.934 \\
-Qwen2.5 7B & Instruction-tuned & derivative & 0.948 \\
+Qwen2.5 1.5B & Instruction-tuned & derivative & 0.948 \\
 \midrule
 LLaMA-2 7B & OpenLLaMA & independent & (0.089)$^\dagger$ \\
-LLaMA-3 8B & Mistral 7B & independent & (0.158)$^\dagger$ \\
+LLaMA-3.1 8B & Mistral 7B & independent & (0.158)$^\dagger$ \\
 \bottomrule
 \end{tabular}
-\caption{Permutation laundering on public language model derivatives. $\Delta$W.cos = score before $-$ score after for derivatives. Our lineage score $\Delta\mathcal{L} < 10^{-7}$ (invariant); weight cosine loses ${>}93\%$ of its signal in all derivative cases. $^\dagger$Raw W.cos score (no laundering applied; shown for baseline comparison).}
+\caption{Weight Cosine vs.\ Ours on permutation laundering on public language model derivatives. $\Delta$W.cos is the drop in weight cosine after shuffling the hidden units in the derivative's MLP layers. Our ungated diagonal score (Appendix~\ref{app:pythia}) changes by less than $10^{-7}$, and weight cosine loses over 93\% of its signal for every derivative. $^\dagger$Raw weight-cosine score of an independently trained pair.}
 \label{tab:laundering-llm}
 \end{table}
 
 
 \subsection{Robustness to Post-Training Techniques}\label{sec:exp-posttraining}
 
-Section~\ref{sec:exp-baselines} showed that all weight-space baselines achieve AUROC$=$1.0 on clean benchmarks. Here we stress-test how robust our fingerprint is to common post-training transformations that modify weights while preserving model behavior.
+We now test post-training transformations that modify weights while preserving model behavior.
 
-For MLPs, we train 3 root models ($L{=}24$, $d{=}48$) for 120 epochs on synthetic regression tasks. Per root we generate 25 descendants via fine-tuning, weight perturbation, pruning (10--85\% sparsity), and quantization (16--256 levels), plus 28 unrelated checkpoints (independent same-task, different-task, random-init, and distilled students). This yields 159 pairs: 75 positive and 84 negative. Figure~\ref{fig:hero}c visualizes MLP results: descendants cluster near $\mathcal{L}{=}1$ while non-descendants fall below the calibrated threshold. Even at 85\% sparsity, the minimum descendant score (0.58) remains ${\sim}3\times$ above the maximum non-descendant score (0.20).
+For MLPs, we train 3 root models ($L{=}24$, $d{=}24$, $h{=}64$) for 200 epochs on synthetic regression tasks. Per root we generate 25 descendants via fine-tuning, weight perturbation, pruning (10--85\% sparsity), and quantization (16--256 levels), plus 28 unrelated checkpoints (independent same-task, different-task, random-init, and distilled students). This yields 159 pairs: 75 positive and 84 negative. Figure~\ref{fig:hero}c visualizes MLP results: descendants cluster near $\mathcal{L}{=}1$ while non-descendants fall at or below the threshold $\tau$. Even at 85\% sparsity, the minimum descendant score (0.45) remains ${\sim}4.6\times$ above the maximum non-descendant score (0.098).
 
 \begin{table}[t]
 \centering\small
@@ -145,21 +148,23 @@ For MLPs, we train 3 root models ($L{=}24$, $d{=}48$) for 120 epochs on syntheti
 Transformation & $n$ & Mean $\mathcal{L}$ & Min $\mathcal{L}$ \\
 \midrule
 \multicolumn{4}{@{}l}{\textit{Descendants}} \\
-\quad Quantized (INT8/6) & 6 & 0.999 & 0.999 \\
-\quad LoRA merge (rank-8) & 3 & 0.998 & 0.996 \\
-\quad Fine-tuned (1 epoch) & 3 & 0.980 & 0.980 \\
-\quad Pruned (30--70\%) & 9 & 0.937 & 0.855 \\
+\quad Quantized (INT8/6) & 6 & 0.998 & 0.994 \\
+\quad LoRA merge (rank-8) & 3 & 0.996 & 0.992 \\
+\quad Fine-tuned (1 epoch) & 3 & 0.979 & 0.976 \\
+\quad Pruned (30--70\%) & 9 & 0.935 & 0.851 \\
 \midrule
 \multicolumn{4}{@{}l}{\textit{Non-descendants}} \\
 \quad Distilled student & 3 & 0.002 & 0.001 \\
 \quad Independent & 21 & 0.003 & 0.000 \\
 \bottomrule
 \end{tabular}
-\caption{Lineage scores under post-training transformations (GPT-2 benchmark from Section~\ref{sec:exp-baselines}, 3 test roots). The minimum descendant score (0.855 at 70\% sparsity) exceeds the maximum non-descendant score (0.004) by $200\times$.}
+\caption{Lineage scores under post-training transformations (GPT-2 benchmark from Section~\ref{sec:exp-baselines}). The 3 test roots give 21 positives (7 descendants each) and 24 negatives (3 distilled students and 21 cross-root pairs). The minimum descendant score (0.851 at 70\% sparsity) exceeds the maximum non-descendant score (0.004).}
 \label{tab:gpt2-survival}
 \end{table}
 
-Table~\ref{tab:gpt2-survival} reports GPT-2 lineage scores on the same benchmark (Section~\ref{sec:exp-baselines}), broken down by transformation type. Quantization and LoRA preserve the signal almost perfectly ($\mathcal{L}{\geq}0.996$); fine-tuning and pruning degrade it but remain well above the null ($\mathcal{L}{\geq}0.855$). Both distilled students and independently trained models score near zero. The $200\times$ gap between minimum descendant and maximum non-descendant scores yields AUROC$=$1.0 with perfect separation.
+Table~\ref{tab:gpt2-survival} reports GPT-2 lineage scores on the same benchmark (Section~\ref{sec:exp-baselines}), broken down by transformation type. Quantization and LoRA preserve the signal ($\mathcal{L}{\geq}0.992$); fine-tuning and pruning degrade it but remain well above the null ($\mathcal{L}{\geq}0.851$). Both distilled students and independently trained models score near zero. The $200\times$ gap between minimum descendant and maximum non-descendant scores yields AUROC$=$1.0.
 
-Behavioral similarity does not imply weight ancestry: distillation increases teacher--student agreement (+1.4 points top-1) while producing no ancestry signal ($\mathcal{L} \approx 0.002$), confirming our method detects shared parameters, not behavioral mimicry (Appendix~\ref{app:gpt2-benchmark}).
+Behavioral similarity does not imply weight ancestry. Distillation increases teacher--student agreement (+1.4 points top-1) but produces no ancestry signal ($\mathcal{L} \approx 0.002$). Our score tracks shared parameters, and behavioral mimicry alone does not raise it (Appendix~\ref{app:gpt2-benchmark}).
+
+Public models that change depth or width keep the signal. Against their parents, SOLAR-10.7B~\citep{kim-etal-2024-solar} scores 0.847, and Minitron-4B-Depth and Minitron-4B-Width~\citep{sreenivas2024llmpruningdistillationpractice} score 0.840 and 0.674. Keeping a random 6 of the 12 layers of \texttt{pythia-160m} and retraining until the loss recovers gives 0.968. Independent models given the same changes score at most $9.3\times10^{-3}$ (Appendix~\ref{app:depth-width}).
 

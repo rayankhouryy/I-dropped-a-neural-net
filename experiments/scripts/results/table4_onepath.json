@@ -1,0 +1,87 @@
+{
+  "reference": "NousResearch/Llama-2-7b-hf",
+  "device": "cuda",
+  "scorer": "llm_lineage_table4_nulls.lineage: centered, ungated, block order",
+  "rows": [
+    {
+      "tag": "llama2-7b-chat",
+      "repo": "NousResearch/Llama-2-7b-chat-hf",
+      "group": "descendant",
+      "L": 0.994581937789917,
+      "min_block": 0.9929495453834534,
+      "max_block": 0.9960699677467346
+    },
+    {
+      "tag": "vicuna-7b",
+      "repo": "lmsys/vicuna-7b-v1.5",
+      "group": "descendant",
+      "L": 0.9959030747413635,
+      "min_block": 0.994134247303009,
+      "max_block": 0.9968888759613037
+    },
+    {
+      "tag": "codellama-7b",
+      "repo": "codellama/CodeLlama-7b-hf",
+      "group": "descendant",
+      "L": 0.337316632270813,
+      "min_block": 0.2527869641780853,
+      "max_block": 0.47218433022499084
+    },
+    {
+      "tag": "openllama-7b",
+      "repo": "openlm-research/open_llama_7b",
+      "group": "null",
+      "L": 5.102339491713792e-05,
+      "min_block": -0.00042732717702165246,
+      "max_block": 0.0005578292184509337
+    },
+    {
+      "tag": "openllama-7b-v2",
+      "repo": "openlm-research/open_llama_7b_v2",
+      "group": "null",
+      "L": -2.164667057513725e-05,
+      "min_block": -0.0005104108713567257,
+      "max_block": 0.0004861488414462656
+    },
+    {
+      "tag": "amber-7b",
+      "repo": "LLM360/Amber",
+      "group": "null",
+      "L": -3.26190929627046e-05,
+      "min_block": -0.0008402416133321822,
+      "max_block": 0.000556563027203083
+    },
+    {
+      "tag": "baichuan-7b",
+      "repo": "baichuan-inc/Baichuan-7B",
+      "group": "null",
+      "L": -4.739145151688717e-05,
+      "min_block": -0.00043190710130147636,
+      "max_block": 0.0004413695423863828
+    },
+    {
+      "tag": "baichuan2-7b",
+      "repo": "baichuan-inc/Baichuan2-7B-Base",
+      "group": "null",
+      "L": -4.5470114855561405e-06,
+      "min_block": -0.0005099563859403133,
+      "max_block": 0.0004016027960460633
+    },
+    {
+      "tag": "internlm-7b",
+      "repo": "internlm/internlm-7b",
+      "group": "null",
+      "L": 2.4058137569227256e-05,
+      "min_block": -0.0004520371730905026,
+      "max_block": 0.0004172923800069839
+    },
+    {
+      "tag": "yi-6b",
+      "repo": "01-ai/Yi-6B",
+      "group": "null",
+      "L": 2.2655867724097334e-05,
+      "min_block": -0.0004150338936597109,
+      "max_block": 0.0007011775742284954
+    }
+  ]
+}
