@@ -747,5 +747,163 @@
       "tokenizer_config.json"
     ],
     "weights_gb": 9.03
+  },
+  "vicuna-7b": {
+    "repo": "lmsys/vicuna-7b-v1.5",
+    "sha": "3321f76e3f527bd14065daf69dad9344000a201d",
+    "note": "added 2026-12-21; revision from paper Table 8 prefix 3321f76e3f",
+    "role": "desc",
+    "ref": "llama2-7b",
+    "weights": {
+      "pytorch_model-00001-of-00002.bin": 9976634558,
+      "pytorch_model-00002-of-00002.bin": 3500315539
+    },
+    "tokenizer": [
+      "tokenizer.model",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 13.48
+  },
+  "llama31-8b-instruct": {
+    "repo": "meta-llama/Llama-3.1-8B-Instruct",
+    "sha": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "note": "added 2026-12-21; revision from paper Table 8 prefix 0e9e39f249",
+    "role": "desc",
+    "ref": "llama31-8b",
+    "weights": {
+      "model-00001-of-00004.safetensors": 4976698672,
+      "model-00002-of-00004.safetensors": 4999802720,
+      "model-00003-of-00004.safetensors": 4915916176,
+      "model-00004-of-00004.safetensors": 1168138808
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 16.06
+  },
+  "mistral-7b-instruct-v0.1": {
+    "repo": "mistralai/Mistral-7B-Instruct-v0.1",
+    "sha": "b1e7b9fc50d01ccbe4a30510386aba6f6adb1806",
+    "note": "added 2026-12-21; revision from paper Table 8 prefix b1e7b9fc50",
+    "role": "desc",
+    "ref": "mistral-7b",
+    "weights": {
+      "model-00001-of-00002.safetensors": 9942981696,
+      "model-00002-of-00002.safetensors": 4540516344,
+      "pytorch_model-00001-of-00002.bin": 9943028044,
+      "pytorch_model-00002-of-00002.bin": 5064823659
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer.model",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 29.49
+  },
+  "qwen2.5-1.5b": {
+    "repo": "Qwen/Qwen2.5-1.5B",
+    "sha": "8faed761d45a263340a0528343f099c05c9a4323",
+    "note": "added 2026-12-21; revision from paper Table 8 prefix 8faed761d4",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model.safetensors": 3087467144
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 3.09
+  },
+  "qwen2.5-1.5b-instruct": {
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+    "sha": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "note": "added 2026-12-21; revision from paper Table 8 prefix 989aa7980e",
+    "role": "desc",
+    "ref": "qwen2.5-1.5b",
+    "weights": {
+      "model.safetensors": 3087467144
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 3.09
+  },
+  "qwen2.5-7b": {
+    "repo": "Qwen/Qwen2.5-7B",
+    "sha": "d149729398750b98c0af14eb82c78cfe92750796",
+    "note": "added 2026-12-21; revision from paper Table 8 prefix d149729398",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00004.safetensors": 3945441440,
+      "model-00002-of-00004.safetensors": 3864726352,
+      "model-00003-of-00004.safetensors": 3864726424,
+      "model-00004-of-00004.safetensors": 3556377672
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 15.23
+  },
+  "qwen1.5-7b": {
+    "repo": "Qwen/Qwen1.5-7B",
+    "sha": "831096e3a59a0789a541415da25ef195ceb802fe",
+    "note": "added 2026-12-21; not in paper Table 8, pinned to the main branch on 2026-12-21",
+    "role": "null",
+    "ref": "llama2-7b",
+    "weights": {
+      "model-00001-of-00004.safetensors": 3988014264,
+      "model-00002-of-00004.safetensors": 3957749080,
+      "model-00003-of-00004.safetensors": 3957749112,
+      "model-00004-of-00004.safetensors": 3539181096
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 15.44
+  },
+  "deepseek-r1-distill-llama-8b": {
+    "repo": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+    "sha": "6a6f4aa4197940add57724a7707d069478df56b1",
+    "note": "added 2026-12-21; revision from paper Table 8 prefix 6a6f4aa419",
+    "role": "desc",
+    "ref": "llama31-8b",
+    "weights": {
+      "model-00001-of-000002.safetensors": 8667826246,
+      "model-00002-of-000002.safetensors": 7392730108
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 16.06
+  },
+  "llama2-13b": {
+    "repo": "NousResearch/Llama-2-13b-hf",
+    "sha": "4b54e9fdd2ebd8db0901d37b98d3a53bbfaa4503",
+    "note": "added 2026-12-21; not in paper Table 8, pinned to the main branch on 2026-12-21",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00003.safetensors": 9948693272,
+      "model-00002-of-00003.safetensors": 9904129368,
+      "model-00003-of-00003.safetensors": 6178962272,
+      "pytorch_model-00001-of-00006.bin": 9956544907,
+      "pytorch_model-00002-of-00006.bin": 9940857409,
+      "pytorch_model-00003-of-00006.bin": 9940858031,
+      "pytorch_model-00004-of-00006.bin": 9867416377,
+      "pytorch_model-00005-of-00006.bin": 9867458049,
+      "pytorch_model-00006-of-00006.bin": 2490476399
+    },
+    "tokenizer": [
+      "tokenizer.model",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 78.1
   }
 }
