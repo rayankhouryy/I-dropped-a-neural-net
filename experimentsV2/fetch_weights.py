@@ -39,8 +39,16 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from manifest import PYTHIA  # noqa: E402
 
-CACHE = Path.home() / "lineage_v2_cache"
-DL = Path.home() / "lineage_v2_dl"
+import os  # noqa: E402
+
+# Override with LINEAGE_CACHE / LINEAGE_DL to put the cache on a larger volume (e.g. SageMaker).
+CACHE = Path(os.environ.get("LINEAGE_CACHE", Path.home() / "lineage_v2_cache"))
+DL = Path(os.environ.get("LINEAGE_DL", Path.home() / "lineage_v2_dl"))
+# Parallel layer fetches. 3 suits a laptop; raise it (e.g. 8) on a cloud box with more bandwidth.
+WORKERS = int(os.environ.get("LINEAGE_FETCH_WORKERS", "3"))
+# Branch products run on CUDA when available (float32, TF32 off so results match the CPU path).
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+torch.backends.cuda.matmul.allow_tf32 = False
 INV = json.loads((HERE / "results" / "inventory.json").read_text())
 DTYPES = {"F16": torch.float16, "BF16": torch.bfloat16, "F32": torch.float32}
 SESSION = requests.Session()
@@ -294,13 +302,13 @@ def is_zip(repo, sha, fname):
 def _products(get, keys, fam, L, d_hint=None):
     """Per-layer products, fetched and multiplied a few layers at a time (low peak memory)."""
     def job(i):
-        w_in = get(_layer_key(keys, i, fam["w_in"])).to(torch.float32)
-        w_out = get(_layer_key(keys, i, fam["w_out"])).to(torch.float32)
+        w_in = get(_layer_key(keys, i, fam["w_in"])).to(DEVICE, torch.float32)
+        w_out = get(_layer_key(keys, i, fam["w_out"])).to(DEVICE, torch.float32)
         M = w_out @ w_in
         M = M.to(torch.float16) if M.shape[0] > 1024 else M
         g = get(_layer_key(keys, i, fam["gamma"])).to(torch.float32)
-        return M.numpy(), g.numpy(), int(w_in.shape[0])
-    with ThreadPoolExecutor(3) as ex:
+        return M.cpu().numpy(), g.numpy(), int(w_in.shape[0])
+    with ThreadPoolExecutor(WORKERS) as ex:
         res = list(ex.map(job, range(L)))
     return [r[0] for r in res], [r[1] for r in res], res[0][2]
 
