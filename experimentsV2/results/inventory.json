@@ -905,5 +905,798 @@
       "tokenizer_config.json"
     ],
     "weights_gb": 78.1
+  },
+  "olmo3-7b": {
+    "repo": "allenai/Olmo-3-1025-7B",
+    "sha": "a81bae42db3975be1671e27b9c9a56da1a9f980f",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00003.safetensors": 4969984976,
+      "model-00002-of-00003.safetensors": 4981161496,
+      "model-00003-of-00003.safetensors": 4644917240
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 14.6,
+    "declared_base_hub": null
+  },
+  "olmo3-7b-instruct-sft": {
+    "repo": "allenai/Olmo-3-7B-Instruct-SFT",
+    "sha": "e1452fc572d51966ff4aaeb25118b891eb93e549",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "olmo3-7b",
+    "weights": {
+      "model-00001-of-00003.safetensors": 4969984976,
+      "model-00002-of-00003.safetensors": 4981161496,
+      "model-00003-of-00003.safetensors": 4644917240
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 14.6,
+    "declared_base_hub": "allenai/Olmo-3-1025-7B"
+  },
+  "olmo3-7b-instruct-dpo": {
+    "repo": "allenai/Olmo-3-7B-Instruct-DPO",
+    "sha": "b33130b7de49f0c2553b5c2b3bc8409ff3e627d1",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "olmo3-7b-instruct-sft",
+    "weights": {
+      "model-00001-of-00003.safetensors": 4969984976,
+      "model-00002-of-00003.safetensors": 4981161496,
+      "model-00003-of-00003.safetensors": 4644917240
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 14.6,
+    "declared_base_hub": "allenai/Olmo-3-7B-Instruct-SFT"
+  },
+  "olmo3-7b-instruct": {
+    "repo": "allenai/Olmo-3-7B-Instruct",
+    "sha": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "olmo3-7b-instruct-dpo",
+    "weights": {
+      "model-00001-of-00003.safetensors": 4969984976,
+      "model-00002-of-00003.safetensors": 4981161496,
+      "model-00003-of-00003.safetensors": 4644917240
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 14.6,
+    "declared_base_hub": "allenai/Olmo-3-7B-Instruct-DPO"
+  },
+  "olmo3-7b-think-sft": {
+    "repo": "allenai/Olmo-3-7B-Think-SFT",
+    "sha": "6ff857587e040d6d523a3d5f3a56e918f5401d66",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "olmo3-7b",
+    "weights": {
+      "model-00001-of-00003.safetensors": 4969984976,
+      "model-00002-of-00003.safetensors": 4981161496,
+      "model-00003-of-00003.safetensors": 4644917240
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 14.6,
+    "declared_base_hub": "allenai/Olmo-3-1025-7B"
+  },
+  "olmo3-7b-think-dpo": {
+    "repo": "allenai/Olmo-3-7B-Think-DPO",
+    "sha": "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "olmo3-7b-think-sft",
+    "weights": {
+      "model-00001-of-00003.safetensors": 4969984976,
+      "model-00002-of-00003.safetensors": 4981161496,
+      "model-00003-of-00003.safetensors": 4644917240
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 14.6,
+    "declared_base_hub": "allenai/Olmo-3-7B-Think-SFT"
+  },
+  "olmo3-7b-think": {
+    "repo": "allenai/Olmo-3-7B-Think",
+    "sha": "d97e442d7cc678210054dbcc9b440894d62c89a4",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "olmo3-7b-think-dpo",
+    "weights": {
+      "model-00001-of-00003.safetensors": 4969984976,
+      "model-00002-of-00003.safetensors": 4981161496,
+      "model-00003-of-00003.safetensors": 4644917240
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 14.6,
+    "declared_base_hub": "allenai/Olmo-3-7B-Think-DPO"
+  },
+  "granite31-8b": {
+    "repo": "ibm-granite/granite-3.1-8b-base",
+    "sha": "39975ba909950a1bad8fa1cb6981d4d048b75553",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00004.safetensors": 4974636944,
+      "model-00002-of-00004.safetensors": 4991447808,
+      "model-00003-of-00004.safetensors": 4970460032,
+      "model-00004-of-00004.safetensors": 1405169256
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 16.34,
+    "declared_base_hub": null
+  },
+  "granite31-8b-instruct": {
+    "repo": "ibm-granite/granite-3.1-8b-instruct",
+    "sha": "4009206d5fc95d2e65a7b7633e159d6e97e25d35",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "granite31-8b",
+    "weights": {
+      "model-00001-of-00004.safetensors": 4974661520,
+      "model-00002-of-00004.safetensors": 4991447808,
+      "model-00003-of-00004.safetensors": 4970460032,
+      "model-00004-of-00004.safetensors": 1405169256
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 16.34,
+    "declared_base_hub": "ibm-granite/granite-3.1-8b-base"
+  },
+  "granite32-8b-instruct": {
+    "repo": "ibm-granite/granite-3.2-8b-instruct",
+    "sha": "610d8c6ee9c84ce51f6dfd7bc5c0215d95d49695",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "granite31-8b-instruct",
+    "weights": {
+      "model-00001-of-00004.safetensors": 4974661520,
+      "model-00002-of-00004.safetensors": 4991447808,
+      "model-00003-of-00004.safetensors": 4970460032,
+      "model-00004-of-00004.safetensors": 1405169256
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 16.34,
+    "declared_base_hub": "ibm-granite/granite-3.1-8b-instruct"
+  },
+  "granite33-8b": {
+    "repo": "ibm-granite/granite-3.3-8b-base",
+    "sha": "cfb7adb44a974653cbb2ff883653971c54dba578",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00004.safetensors": 4974636944,
+      "model-00002-of-00004.safetensors": 4991447808,
+      "model-00003-of-00004.safetensors": 4970460032,
+      "model-00004-of-00004.safetensors": 1405169256
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 16.34,
+    "declared_base_hub": null
+  },
+  "granite33-8b-instruct": {
+    "repo": "ibm-granite/granite-3.3-8b-instruct",
+    "sha": "51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "granite33-8b",
+    "weights": {
+      "model-00001-of-00004.safetensors": 4974694288,
+      "model-00002-of-00004.safetensors": 4991447808,
+      "model-00003-of-00004.safetensors": 4970460032,
+      "model-00004-of-00004.safetensors": 1405169256
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 16.34,
+    "declared_base_hub": "ibm-granite/granite-3.3-8b-base"
+  },
+  "granite41-8b": {
+    "repo": "ibm-granite/granite-4.1-8b-base",
+    "sha": "cbc32f94fbf8179ca4b22b664831f6a73965bb16",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00004.safetensors": 4806871680,
+      "model-00002-of-00004.safetensors": 4991431208,
+      "model-00003-of-00004.safetensors": 4970476648,
+      "model-00004-of-00004.safetensors": 1992364960
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 16.76,
+    "declared_base_hub": null
+  },
+  "granite42-8b": {
+    "repo": "ibm-granite/granite-4.2-8b",
+    "sha": "a7042144125ce5ae64f89610e8289647fc000b9a",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "granite41-8b",
+    "weights": {
+      "model-00001-of-00004.safetensors": 5335320208,
+      "model-00002-of-00004.safetensors": 5285049768,
+      "model-00003-of-00004.safetensors": 5360555872,
+      "model-00004-of-00004.safetensors": 1602302184
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 17.58,
+    "declared_base_hub": "ibm-granite/granite-4.1-8b-base"
+  },
+  "falcon3-7b": {
+    "repo": "tiiuae/Falcon3-7B-Base",
+    "sha": "bf3d7ed586cb22a921520e2d681a9d3d7642cde8",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00004.safetensors": 4938900432,
+      "model-00002-of-00004.safetensors": 4942085160,
+      "model-00003-of-00004.safetensors": 4224838512,
+      "model-00004-of-00004.safetensors": 805306496
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 14.91,
+    "declared_base_hub": null
+  },
+  "falcon3-7b-instruct": {
+    "repo": "tiiuae/Falcon3-7B-Instruct",
+    "sha": "1e57a0ecd176c7c139f289c60a74e57f887c3dfb",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "falcon3-7b",
+    "weights": {
+      "model-00001-of-00004.safetensors": 4938900432,
+      "model-00002-of-00004.safetensors": 4942085160,
+      "model-00003-of-00004.safetensors": 4224838512,
+      "model-00004-of-00004.safetensors": 805306496
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 14.91,
+    "declared_base_hub": "tiiuae/Falcon3-7B-Base"
+  },
+  "falcon3-10b": {
+    "repo": "tiiuae/Falcon3-10B-Base",
+    "sha": "34bb99a889fe0426412da3dd2b46e6f64c8fd003",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00005.safetensors": 4938900432,
+      "model-00002-of-00005.safetensors": 4942085160,
+      "model-00003-of-00005.safetensors": 4891740544,
+      "model-00004-of-00005.safetensors": 4891740536,
+      "model-00005-of-00005.safetensors": 946883120
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 20.61,
+    "declared_base_hub": null
+  },
+  "falcon3-10b-instruct": {
+    "repo": "tiiuae/Falcon3-10B-Instruct",
+    "sha": "8799bc6aec0152757221dc6b272d824642db6202",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "falcon3-10b",
+    "weights": {
+      "model-00001-of-00005.safetensors": 4938900432,
+      "model-00002-of-00005.safetensors": 4942085160,
+      "model-00003-of-00005.safetensors": 4891740544,
+      "model-00004-of-00005.safetensors": 4891740536,
+      "model-00005-of-00005.safetensors": 946883120
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 20.61,
+    "declared_base_hub": "tiiuae/Falcon3-10B-Base"
+  },
+  "falcon3-3b": {
+    "repo": "tiiuae/Falcon3-3B-Base",
+    "sha": "092c29e3114ff551bd06b93b85424cdb525d227c",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00002.safetensors": 4989378032,
+      "model-00002-of-00002.safetensors": 1465955608
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 6.46,
+    "declared_base_hub": null
+  },
+  "falcon3-1b": {
+    "repo": "tiiuae/Falcon3-1B-Base",
+    "sha": "cb37ef3559b157b5c9d9226296ba01a5162da1f7",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model.safetensors": 3338836632
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 3.34,
+    "declared_base_hub": null
+  },
+  "deepseek-llm-7b": {
+    "repo": "deepseek-ai/deepseek-llm-7b-base",
+    "sha": "7683fea62db869066ddaff6a41d032262c490d4f",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "pytorch_model-00001-of-00002.bin": 9968194814,
+      "pytorch_model-00002-of-00002.bin": 3852631108
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 13.82,
+    "declared_base_hub": null
+  },
+  "deepseek-llm-7b-chat": {
+    "repo": "deepseek-ai/deepseek-llm-7b-chat",
+    "sha": "afbda8b347ec881666061fa67447046fc5164ec8",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "pytorch_model-00001-of-00002.bin": 9968194327,
+      "pytorch_model-00002-of-00002.bin": 3852630633
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 13.82,
+    "declared_base_hub": null
+  },
+  "deepseek-coder-7b-v1.5": {
+    "repo": "deepseek-ai/deepseek-coder-7b-base-v1.5",
+    "sha": "98f0904cee2237e235f10408ae12292037b21dac",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00003.safetensors": 4987202208,
+      "model-00002-of-00003.safetensors": 4980945440,
+      "model-00003-of-00003.safetensors": 3852615520
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 13.82,
+    "declared_base_hub": null
+  },
+  "deepseek-math-7b": {
+    "repo": "deepseek-ai/deepseek-math-7b-base",
+    "sha": "036a8c6189aac6e2fc4e07b46e1e57c6b647bca5",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "pytorch_model-00001-of-00002.bin": 9968194327,
+      "pytorch_model-00002-of-00002.bin": 3852630633
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 13.82,
+    "declared_base_hub": null
+  },
+  "deepseek-math-7b-rl": {
+    "repo": "deepseek-ai/deepseek-math-7b-rl",
+    "sha": "f3cd419a172ff5a100e9a563ebfe7900d78e9740",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-000002.safetensors": 8592336680,
+      "model-00002-of-000002.safetensors": 5228426456
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 13.82,
+    "declared_base_hub": null
+  },
+  "smollm-360m": {
+    "repo": "HuggingFaceTB/SmolLM-360M",
+    "sha": "59f7ef243ee09a72cbc14cb054393a3e3b771d41",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model.safetensors": 1447317080
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 1.45,
+    "declared_base_hub": null
+  },
+  "smollm2-360m": {
+    "repo": "HuggingFaceTB/SmolLM2-360M",
+    "sha": "f8027fd0eaeea54caa13c31d31b9fdc459c38b49",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model.safetensors": 723674912
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 0.72,
+    "declared_base_hub": null
+  },
+  "smollm2-360m-instruct": {
+    "repo": "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "sha": "a10cc1512eabd3dde888204e902eca88bddb4951",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "smollm2-360m",
+    "weights": {
+      "model.safetensors": 723674912
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 0.72,
+    "declared_base_hub": "HuggingFaceTB/SmolLM2-360M"
+  },
+  "smollm-1.7b": {
+    "repo": "HuggingFaceTB/SmolLM-1.7B",
+    "sha": "d7449ff7241c863f3e8accc475155f0f97afa011",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00002.safetensors": 4999906800,
+      "model-00002-of-00002.safetensors": 1845623728
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 6.85,
+    "declared_base_hub": null
+  },
+  "smollm2-1.7b": {
+    "repo": "HuggingFaceTB/SmolLM2-1.7B",
+    "sha": "effd688a12921b4cc83e3312b6feb579f70f9c71",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model.safetensors": 3422777952
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 3.42,
+    "declared_base_hub": null
+  },
+  "smollm2-1.7b-instruct": {
+    "repo": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+    "sha": "31b70e2e869a7173562077fd711b654946d38674",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "smollm2-1.7b",
+    "weights": {
+      "model.safetensors": 3422777952
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 3.42,
+    "declared_base_hub": "HuggingFaceTB/SmolLM2-1.7B"
+  },
+  "smollm3-3b-base": {
+    "repo": "HuggingFaceTB/SmolLM3-3B-Base",
+    "sha": "d78a42f79198603e614095753484a04c10c2b940",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00002.safetensors": 4966315264,
+      "model-00002-of-00002.safetensors": 1183919744
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 6.15,
+    "declared_base_hub": null
+  },
+  "smollm3-3b": {
+    "repo": "HuggingFaceTB/SmolLM3-3B",
+    "sha": "fcdab600285a1a9288ed2b08a38e2499bb9cca79",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "smollm3-3b-base",
+    "weights": {
+      "model-00001-of-00002.safetensors": 4966315264,
+      "model-00002-of-00002.safetensors": 1183919744
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 6.15,
+    "declared_base_hub": "HuggingFaceTB/SmolLM3-3B-Base"
+  },
+  "minicpm5-2b-base": {
+    "repo": "openbmb/MiniCPM5-2B-Base",
+    "sha": "e09861095569642c3cf632d80e3200ee1d30b547",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model.safetensors": 5033557128
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 5.03,
+    "declared_base_hub": null
+  },
+  "minicpm5-2b-midtrain": {
+    "repo": "openbmb/MiniCPM5-2B-Midtrain",
+    "sha": "cceb0a157ba55ad5feb380dab1ce1909a76abf68",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model.safetensors": 5033557128
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 5.03,
+    "declared_base_hub": null
+  },
+  "minicpm5-2b-sft": {
+    "repo": "openbmb/MiniCPM5-2B-SFT",
+    "sha": "9db063584f59cda95a5bef6bb7a4b4eda1ebd33e",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model.safetensors": 5033557128
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 5.03,
+    "declared_base_hub": null
+  },
+  "minicpm5-2b": {
+    "repo": "openbmb/MiniCPM5-2B",
+    "sha": "d51d4c66ed6602a87bb6db31e61f0517e04cac22",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00000-of-00001.safetensors": 5033557096
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 5.03,
+    "declared_base_hub": null
+  },
+  "minicpm5-1b-base": {
+    "repo": "openbmb/MiniCPM5-1B-Base",
+    "sha": "777abd79fbb0d0d60c7c7b6d69d3f2c904b2f987",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00000-of-00001.safetensors": 2161290944
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 2.16,
+    "declared_base_hub": null
+  },
+  "qwen3-0.6b-base": {
+    "repo": "Qwen/Qwen3-0.6B-Base",
+    "sha": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model.safetensors": 1192135096
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 1.19,
+    "declared_base_hub": null
+  },
+  "qwen3-0.6b": {
+    "repo": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "qwen3-0.6b-base",
+    "weights": {
+      "model.safetensors": 1503300328
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 1.5,
+    "declared_base_hub": "Qwen/Qwen3-0.6B-Base"
+  },
+  "qwen3-4b-base": {
+    "repo": "Qwen/Qwen3-4B-Base",
+    "sha": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00003.safetensors": 3957900840,
+      "model-00002-of-00003.safetensors": 3987450520,
+      "model-00003-of-00003.safetensors": 99630640
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 8.04,
+    "declared_base_hub": null
+  },
+  "qwen3-4b": {
+    "repo": "Qwen/Qwen3-4B",
+    "sha": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "qwen3-4b-base",
+    "weights": {
+      "model-00001-of-00003.safetensors": 3957900840,
+      "model-00002-of-00003.safetensors": 3987450520,
+      "model-00003-of-00003.safetensors": 99630640
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 8.04,
+    "declared_base_hub": "Qwen/Qwen3-4B-Base"
+  },
+  "qwen3-4b-instruct-2507": {
+    "repo": "Qwen/Qwen3-4B-Instruct-2507",
+    "sha": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00003.safetensors": 3957900840,
+      "model-00002-of-00003.safetensors": 3987450520,
+      "model-00003-of-00003.safetensors": 99630640
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 8.04,
+    "declared_base_hub": null
+  },
+  "qwen3-8b-base": {
+    "repo": "Qwen/Qwen3-8B-Base",
+    "sha": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "ref",
+    "ref": null,
+    "weights": {
+      "model-00001-of-00005.safetensors": 3996250744,
+      "model-00002-of-00005.safetensors": 3993160032,
+      "model-00003-of-00005.safetensors": 3959604768,
+      "model-00004-of-00005.safetensors": 3187841392,
+      "model-00005-of-00005.safetensors": 1244659840
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 16.38,
+    "declared_base_hub": null
+  },
+  "qwen3-8b": {
+    "repo": "Qwen/Qwen3-8B",
+    "sha": "b968826d9c46dd6066d109eabc6255188de91218",
+    "note": "added 2026-12-25 (scale to 100); revision = Hub main at pin time",
+    "role": "desc",
+    "ref": "qwen3-8b-base",
+    "weights": {
+      "model-00001-of-00005.safetensors": 3996250744,
+      "model-00002-of-00005.safetensors": 3993160032,
+      "model-00003-of-00005.safetensors": 3959604768,
+      "model-00004-of-00005.safetensors": 3187841392,
+      "model-00005-of-00005.safetensors": 1244659840
+    },
+    "tokenizer": [
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "weights_gb": 16.38,
+    "declared_base_hub": "Qwen/Qwen3-8B-Base"
   }
 }

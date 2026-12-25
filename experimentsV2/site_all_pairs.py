@@ -78,6 +78,36 @@ class Model:
 _LOADED: dict[str, Model] = {}
 _PHI: "OrderedDict[tuple, torch.Tensor]" = OrderedDict()
 PHI_SLOTS = int(os.environ.get("SITE_PHI_SLOTS", "6"))
+# Raw branch products pinned on the device (same dtype as on disk, so results are bit-identical
+# to reading the mmap). Used for the null pool, whose products every pair re-reads.
+_RAW: dict[str, torch.Tensor] = {}
+_PERM: dict[tuple, np.ndarray] = {}
+
+
+def pin_raw(tag):
+    m = model(tag)
+    if tag not in _RAW:
+        _RAW[tag] = torch.as_tensor(np.asarray(m.P), device=DEV)
+    return _RAW[tag]
+
+
+def forget(tag):
+    """Drop every in-memory reference to a model (mmaps, signatures, pinned products) so its
+    cache directory can be deleted and the disk space actually freed."""
+    _RAW.pop(tag, None)
+    for k in [k for k in _PHI if k[0] == tag]:
+        del _PHI[k]
+    m = _LOADED.pop(tag, None)
+    if m is not None:
+        for a in ("P", "E", "_vi", "_vl"):
+            if hasattr(m, a):
+                delattr(m, a)
+
+
+def _block(m: "Model", l: int) -> torch.Tensor:
+    if m.tag in _RAW:
+        return _RAW[m.tag][l].float()
+    return torch.as_tensor(np.asarray(m.P[l], dtype=np.float32), device=DEV)
 
 
 def model(tag):
@@ -97,7 +127,7 @@ def phi(m: Model, cols=None, layers=None):
     rows = []
     ci = None if cols is None else torch.as_tensor(cols, device=DEV)
     for l in idx:
-        M = torch.as_tensor(np.asarray(m.P[l], dtype=np.float32), device=DEV)
+        M = _block(m, l)
         if ci is not None:
             M = M.index_select(0, ci).index_select(1, ci)
         d = M.shape[0]
@@ -161,6 +191,14 @@ def perm_cols(XW, XN, narrow_cols=None):
     return out
 
 
+def perm_memo(key, XW, XN, narrow_cols=None):
+    """perm_cols, memoised by a caller-supplied key: the Hungarian step on d x d is the slowest
+    part of a width-mapped pair and recurs for every partner of the same width."""
+    if key not in _PERM:
+        _PERM[key] = perm_cols(XW, XN, narrow_cols)
+    return _PERM[key]
+
+
 def cut_cols(m: Model, k, rng):
     """App. F width cut: keep the k highest-energy embedding coordinates, in a random order."""
     E = np.asarray(m.E, dtype=np.float32)
@@ -169,14 +207,18 @@ def cut_cols(m: Model, k, rng):
 
 
 # ----------------------------------------------------------------- scoring
-def score_pair(A: Model, B: Model, rng):
-    """Score of the pair itself. Returns dict(score, how, map, block_map, n_anchor)."""
+def score_pair(A: Model, B: Model, rng=None):
+    """Score of the pair itself. Returns dict(score, how, map, block_map, n_anchor).
+    rng=None: the anchor subsample is seeded by the two tags, so the score does not depend on the
+    order in which pairs are scored (needed for chunked, resumable runs). compute() still passes
+    its shared generator, as in the 2026-12-25 run."""
     if A.d == B.d:
         s, how, bmap = matched(gram(phi(A), phi(B)))
         return {"score": s, "how": how, "map": "identity", "block_map": bmap}
     W, N = (A, B) if A.d > B.d else (B, A)
-    XW, XN, n = anchors(W, N, rng)
-    G = gram(phi(W, cols=perm_cols(XW, XN)), phi(N))
+    XW, XN, n = anchors(W, N, rng if rng is not None else _rng("pair", W.tag, N.tag))
+    cols = perm_cols(XW, XN) if rng is not None else perm_memo(("pair", W.tag, N.tag), XW, XN)
+    G = gram(phi(W, cols=cols), phi(N))
     if W is B:
         G = G.T
     s, how, bmap = matched(G)
@@ -204,15 +246,43 @@ def null_score(X: Model, Y: Model, P: Model, force_hungarian):
     else:
         pc = cut_cols(P, k, _rng(P.tag, "cut", k)) if P.d > k else np.arange(P.d)
         if X.d <= k:                              # X no wider than P's cut: map P (cut) into X's frame
-            XW, XN, _ = anchors(P, X, _rng(P.tag, X.tag))
-            cols = pc[perm_cols(XW[pc], XN)]
+            key = ("null-in", P.tag, X.tag, k)
+            if key in _PERM:
+                cols = _PERM[key]
+            else:
+                XW, XN, _ = anchors(P, X, _rng(P.tag, X.tag))
+                cols = _PERM.setdefault(key, pc[perm_cols(XW[pc], XN)])
             v = matched(gram(phi(X), phi(P, cols=cols, layers=layers)), force_hungarian)[0]
         else:                                     # X wider: map X into P's (cut) frame
-            XW, XN, _ = anchors(X, P, _rng(X.tag, P.tag))
-            v = matched(gram(phi(X, cols=perm_cols(XW, XN, narrow_cols=pc)), phi(P, cols=pc, layers=layers)),
-                        force_hungarian)[0]
+            key = ("null-out", X.tag, P.tag, k)
+            if key in _PERM:
+                xc = _PERM[key]
+            else:
+                XW, XN, _ = anchors(X, P, _rng(X.tag, P.tag))
+                xc = _PERM.setdefault(key, perm_cols(XW, XN, narrow_cols=pc))
+            v = matched(gram(phi(X, cols=xc), phi(P, cols=pc, layers=layers)), force_hungarian)[0]
     _NULL[key] = v
     return v
+
+
+def score_edge(A: Model, B: Model, pool: list, rng=None) -> dict:
+    """One site edge for (A, B): the pair's score, tau over the pool reshaped like the partner on
+    both sides, and the raw verdict. Same fields as compute() writes."""
+    r = score_pair(A, B, rng)
+    sides = [(A, B), (B, A)]
+    fh = r["how"] == "hungarian"
+    nulls = [null_score(X, Y, P, fh) for X, Y in sides for P in pool]
+    tau = max(nulls) if nulls else None
+    s = r["score"]
+    verdict = None if tau is None else "unrelated" if s <= tau else "inconclusive" if s < WEAK else "related"
+    e = {"a": A.tag, "b": B.tag, "score": round(s, 6), "score_type": "exact", "map": r["map"], "match": r["how"],
+         "scorer": SCORER, "primary": False, "null_max": None if tau is None else round(tau, 6),
+         "n_null": len(nulls), "detected": None if tau is None else bool(s > tau), "verdict": verdict}
+    if r.get("block_map"):
+        e["block_map"] = r["block_map"]
+    if r.get("n_anchor"):
+        e["n_anchor"] = r["n_anchor"]
+    return e
 
 
 def compute(tags):
@@ -246,18 +316,43 @@ def compute(tags):
     print(f"done: {len(out)} pairs in {time.time() - t0:.0f}s -> {OUT}")
 
 
+MARGIN = 5.0  # an above-null but weak score must clear MARGIN x tau to be called inconclusive
+
+
+def site_verdict(e):
+    """Site verdict, more conservative than the raw compute() verdict:
+    - related:      score > tau and score >= WEAK (unchanged)
+    - width map:    below WEAK is 'unrelated'. The width map's own noise reaches ~0.01 (paper:
+                    0.0093 for an independent model mapped the same way), and the pool is too
+                    small to resolve that tail.
+    - identity map: inconclusive only if score >= MARGIN x tau (tau is a max over 10-18 nulls and
+                    undersamples the tail; pairs containing a pool member also lose that member
+                    from their own null). Otherwise 'unrelated'."""
+    s, tau = e["score"], e["null_max"]
+    if tau is None:
+        return None
+    if s > tau and s >= WEAK:
+        return "related"
+    if e["map"].startswith("width-map"):
+        return "unrelated"
+    return "inconclusive" if s >= MARGIN * max(tau, 1e-12) else "unrelated"
+
+
 def merge(site):
     res = json.loads(OUT.read_text())
     cat = json.loads((site / "catalog.json").read_text())
     ids = {m["id"] for m in cat["models"]}
+    for e in res["edges"]:
+        e["verdict"] = site_verdict(e)
+        e["detected"] = None if e["null_max"] is None else bool(e["score"] > e["null_max"])
     new = [e for e in res["edges"] if e["a"] in ids and e["b"] in ids and e["verdict"] is not None]
     covered = {tuple(sorted((e["a"], e["b"]))) for e in new}
     keep = [e for e in cat["edges"] if e.get("scorer") != SCORER and not (
         e.get("scorer") == "site-sketch-estimate" and tuple(sorted((e["a"], e["b"]))) in covered)]
     cat["edges"] = keep + new
-    cat["meta"]["site_exact"] = {"scorer": SCORER, "weak_threshold": WEAK, "built": res["built"],
+    cat["meta"]["site_exact"] = {"scorer": SCORER, "weak_threshold": WEAK, "margin": MARGIN, "built": res["built"],
                                  "source": "experimentsV2/site_all_pairs.py (outside the paper)",
-                                 "definition": __doc__.split("Usage:")[0].strip()}
+                                 "definition": __doc__.split("Usage:")[0].strip() + "\n" + site_verdict.__doc__}
     js = json.dumps(cat, separators=(",", ":"), ensure_ascii=False)
     (site / "catalog.json").write_text(js)
     (site / "catalog.js").write_text("window.__CRS__=" + js + ";")
