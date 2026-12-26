@@ -45,6 +45,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+# GPU memory: an 8 GB byte budget for cached signatures (with ~7.5 GB of pinned pool products and
+# the gram temporaries this peaks near 19 GB on a 22 GB L4), and an allocator that does not fragment.
+os.environ.setdefault("SITE_PHI_GB", "8")
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 CACHE = Path(os.environ.get("LINEAGE_CACHE", Path.home() / "lineage_v2_cache"))
 INV = json.loads((HERE / "results" / "inventory.json").read_text())
 RESULTS = Path(os.environ.get("CRS_RESULTS", HERE / "results"))
@@ -381,6 +385,12 @@ def cmd_score(st, chunk_gb, max_pairs, dry):
         return
     need_gb = max((sum(sizes[t] for t in set(chunks[i]) | set(chunks[j])) for i, j in
                    [k for k in work if k != ("R",)]), default=0)
+    # A stopped run can leave a chunk on disk: evict every non-resident local copy that the first
+    # chunk with work does not need (each verified in S3 first), so the two-chunk budget holds.
+    first = next((chunks[k[0]] for k in sorted(work, key=lambda k: (k != ("R",), k)) if k != ("R",)), [])
+    for t in sorted(U):
+        if t not in R and t not in first and is_local(t):
+            evict(st, t)
     ensure_local(st, sorted(R))
     if need_gb > free_gb() - 3:
         sys.exit(f"[score] need {need_gb:.1f} GB for two chunks, {free_gb():.1f} GB free: lower --chunk-gb")
@@ -392,6 +402,9 @@ def cmd_score(st, chunk_gb, max_pairs, dry):
             sap.pin_raw(p)
     if torch.cuda.is_available():
         print(f"[score] pool products pinned on GPU: {torch.cuda.memory_allocated() / GB:.1f} GB", flush=True)
+
+    def gpu_peak():
+        return f"{torch.cuda.max_memory_allocated() / GB:.1f}G" if torch.cuda.is_available() else "-"
 
     t0, n_done, per = time.time(), 0, {}
     out = open(JSONL, "a")
@@ -414,7 +427,7 @@ def cmd_score(st, chunk_gb, max_pairs, dry):
             n_done += 1
             per.setdefault(e["map"].split(" ")[0], []).append(dt)
             print(f"[{n_done}/{len(pending)}] {a:26s} {b:26s} {e['score']:+.4f} tau {e['null_max']}  {e['verdict']}  "
-                  f"{e['map']}  {dt:.1f}s  total {time.time() - t0:.0f}s", flush=True)
+                  f"{e['map']}  {dt:.1f}s  total {time.time() - t0:.0f}s  gpu-peak {gpu_peak()}", flush=True)
         return True
 
     def drop(tags):

@@ -78,6 +78,9 @@ class Model:
 _LOADED: dict[str, Model] = {}
 _PHI: "OrderedDict[tuple, torch.Tensor]" = OrderedDict()
 PHI_SLOTS = int(os.environ.get("SITE_PHI_SLOTS", "6"))
+# Optional byte budget for the signature cache (GB). When set it replaces the slot count, so a
+# few 40-block models cannot push the device past its memory (L4: 22 GB usable).
+PHI_GB = float(os.environ.get("SITE_PHI_GB", "0"))
 # Raw branch products pinned on the device (same dtype as on disk, so results are bit-identical
 # to reading the mmap). Used for the null pool, whose products every pair re-reads.
 _RAW: dict[str, torch.Tensor] = {}
@@ -123,21 +126,29 @@ def phi(m: Model, cols=None, layers=None):
     if key in _PHI:
         _PHI.move_to_end(key)
         return _PHI[key]
-    idx = range(m.L) if layers is None else layers
-    rows = []
+    idx = list(range(m.L) if layers is None else layers)
     ci = None if cols is None else torch.as_tensor(cols, device=DEV)
-    for l in idx:
+    d = m.d if cols is None else len(cols)
+    # Make room BEFORE allocating, and fill one preallocated tensor in place (no list + stack
+    # copy): peak device memory is the cache budget plus one block, not the budget plus two
+    # copies of the new signature. Values are identical to the old list/stack path.
+    need = len(idx) * d * d * 4
+    if PHI_GB:
+        while _PHI and sum(t.numel() * 4 for t in _PHI.values()) + need > PHI_GB * 1e9:
+            _PHI.popitem(last=False)
+    else:
+        while len(_PHI) >= PHI_SLOTS:
+            _PHI.popitem(last=False)
+    out = torch.empty((len(idx), d * d), dtype=torch.float32, device=DEV)
+    for i, l in enumerate(idx):
         M = _block(m, l)
         if ci is not None:
             M = M.index_select(0, ci).index_select(1, ci)
-        d = M.shape[0]
         R = M.double()
         R.diagonal().sub_(torch.trace(R) / d)
-        rows.append((R / torch.linalg.norm(R)).float().reshape(-1))
-    out = torch.stack(rows)
+        out[i] = (R / torch.linalg.norm(R)).float().reshape(-1)
+        del M, R
     _PHI[key] = out
-    while len(_PHI) > PHI_SLOTS:
-        _PHI.popitem(last=False)
     return out
 
 
